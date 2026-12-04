@@ -1863,6 +1863,18 @@ export const DEMO_PRODUCTS: Product[] = [
     stock: 25,
     sort_order: 17,
   },
+  {
+    id: 'soda-coca-bouteille-15l',
+    nom: 'Coca-Cola Grande Bouteille (1.25L/1.5L)',
+    slug: 'coca-cola-grande-bouteille',
+    description: 'La recette classique en grande bouteille, bien fraîche pour vos soirées.',
+    price_cents: 350, // même prix que la grande bouteille Sprite
+    image_url: '/products/can-cola.svg',
+    category_id: 'cat-sodas',
+    is_available: true,
+    stock: 25,
+    sort_order: 18,
+  },
 
   /* ══════════════════════════════════════════════
      6. NOUILLES INSTANTANÉES & ÉPICERIE ASIATIQUE
