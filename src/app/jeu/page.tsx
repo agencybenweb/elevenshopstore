@@ -4,7 +4,7 @@ import { siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Ticket à gratter — Eleven Shop Roanne | Gagnez une réduction sur votre livraison',
-  description: `Grattez votre ticket Eleven Shop : au moins 1 chance sur 3 de gagner −3 € sur votre livraison, et −1,50 € offerts sinon. Offre limitée 48 h.`,
+  description: `Grattez votre ticket Eleven Shop : au moins 1 chance sur 3 de gagner −3 € sur votre livraison, et un lot surprise sinon. Offre limitée 48 h.`,
 };
 
 export default function JeuPage() {

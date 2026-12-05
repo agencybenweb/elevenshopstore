@@ -373,7 +373,7 @@ export default function ScratchGame() {
                 Au moins <strong className="text-white">1 chance sur 3</strong> de gagner{' '}
                 <strong className="text-primary">−{euros(winCents)}</strong> sur votre livraison.
                 <br />
-                Et si vous perdez : <strong className="text-warning">−{euros(consolationCents)}</strong> quand même !
+                Et si vous perdez : un <strong className="text-warning">lot surprise 🎁</strong> quand même !
               </p>
             </div>
           )}
