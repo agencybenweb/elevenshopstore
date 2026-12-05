@@ -52,6 +52,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { mediaSrc } from '@/lib/media';
+import CustomOrderSender from './CustomOrderSender';
 
 /* ── Web Audio Chime Synthesizer ─────────── */
 function playOrderChime() {
@@ -983,6 +984,8 @@ export default function AdminPanel() {
             ══════════════════════════════════════ */}
         {activeTab === 'orders' && (
           <div className="space-y-4">
+            <CustomOrderSender getAuthHeaders={getAuthHeaders} onToast={showToast} />
+
             {/* Filter buttons */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 rounded-2xl border border-white/10 bg-surface-elevated p-1">

@@ -293,3 +293,37 @@ function escapeHtml(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 }
+
+/** Commande personnalisée tapée à la main dans l'admin (téléphone, Snap, en boutique…) */
+export interface CustomOrderInput {
+  text: string;
+  clientName?: string;
+  phone?: string;
+  address?: string;
+}
+
+export async function sendTelegramCustomOrder(input: CustomOrderInput): Promise<{ ok: boolean; error?: string }> {
+  if (!isTelegramConfigured()) return { ok: false, error: 'Telegram non configuré' };
+
+  const lines = [`📝 <b>COMMANDE PERSONNALISÉE</b>`, ''];
+  if (input.clientName) lines.push(`👤 ${escapeHtml(input.clientName)}`);
+  if (input.phone) lines.push(`📞 ${escapeHtml(input.phone)}`);
+  if (input.address) lines.push(`📍 ${escapeHtml(input.address)}`);
+  if (input.clientName || input.phone || input.address) lines.push('');
+  lines.push(escapeHtml(input.text));
+  const time = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(new Date());
+  lines.push('', `<i>Envoyée depuis l'admin à ${time}</i>`);
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CHAT_ID, text: lines.join('\n'), parse_mode: 'HTML' }),
+    });
+    const data = await res.json();
+    return data.ok ? { ok: true } : { ok: false, error: data.description || 'Refusé par Telegram' };
+  } catch (err) {
+    console.error('[Telegram] Error sending custom order:', err);
+    return { ok: false, error: 'Telegram injoignable' };
+  }
+}
