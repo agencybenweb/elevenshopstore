@@ -19,6 +19,7 @@ import {
   ArrowRight,
   Flame,
 } from 'lucide-react';
+import { mediaSrc } from '@/lib/media';
 
 interface CatalogueViewProps {
   initialCategories: Category[];
@@ -343,7 +344,7 @@ export default function CatalogueView({
           />
 
           <img
-            src={p.image_url}
+            src={mediaSrc(p.image_url)}
             alt={p.nom}
             className="relative z-10 h-full w-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.7)] transition-transform duration-300 group-hover:scale-105"
           />

@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Clock, Truck, CreditCard, Plus, Check, ArrowRight } from 'lucide-react';
 import { useCart } from '@/stores/cart';
+import { mediaSrc } from '@/lib/media';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -207,7 +208,7 @@ export function PopularProducts() {
                   }}
                 />
                 <img
-                  src={p.image}
+                  src={mediaSrc(p.image)}
                   alt={p.name}
                   className="relative z-10 h-full w-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.7)] transition-transform duration-300 group-hover:scale-105"
                 />

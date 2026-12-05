@@ -31,6 +31,7 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react';
+import { mediaSrc } from '@/lib/media';
 
 export default function CheckoutView() {
   const router = useRouter();
@@ -396,7 +397,7 @@ export default function CheckoutView() {
                   <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3">
                     <div className="h-14 w-14 flex-shrink-0 rounded-xl bg-black/40 p-1 flex items-center justify-center">
                       <img
-                        src={item.image}
+                        src={mediaSrc(item.image)}
                         alt={item.name}
                         className="h-full w-full object-contain"
                       />

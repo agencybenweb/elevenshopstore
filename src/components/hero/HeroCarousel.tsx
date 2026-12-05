@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, ShoppingBag, Sparkles } from 'lucide-react';
 import { heroSlides, type HeroSlide } from '@/config/hero-slides';
 import { formatPrice } from '@/hooks/use-utils';
 import { useCart } from '@/stores/cart';
+import { mediaSrc } from '@/lib/media';
 
 const AUTOPLAY_MS = 6500;
 
@@ -514,7 +515,7 @@ export default function HeroCarousel() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={el.src}
+              src={mediaSrc(el.src)}
               alt={el.alt}
               className="w-full h-full object-contain animate-float"
               style={{
@@ -540,7 +541,7 @@ export default function HeroCarousel() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={canRef}
-            src={slide.image}
+            src={mediaSrc(slide.image)}
             alt={slide.productName}
             className="hero-can pointer-events-auto cursor-grab active:cursor-grabbing select-none w-auto object-contain will-change-transform h-[clamp(220px,42vh,330px)] max-w-[72vw] md:h-[clamp(310px,66vh,620px)] md:max-w-[85vw]"
             style={{
@@ -576,7 +577,7 @@ export default function HeroCarousel() {
           {/* Mini preview of next product */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={nextSlide.image}
+            src={mediaSrc(nextSlide.image)}
             alt={nextSlide.productName}
             className="w-14 h-18 object-contain drop-shadow-lg transition-transform duration-300 group-hover:-translate-y-1"
           />
@@ -624,7 +625,7 @@ export default function HeroCarousel() {
           <div className="w-12 h-14 md:w-16 md:h-20 shrink-0 flex items-center justify-center bg-zinc-100/80 rounded-xl md:rounded-2xl p-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={slide.image}
+              src={mediaSrc(slide.image)}
               alt={slide.productName}
               className="w-full h-full object-contain drop-shadow"
             />

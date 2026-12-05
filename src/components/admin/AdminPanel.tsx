@@ -51,6 +51,7 @@ import {
   Ticket,
   Trophy,
 } from 'lucide-react';
+import { mediaSrc } from '@/lib/media';
 
 /* ── Web Audio Chime Synthesizer ─────────── */
 function playOrderChime() {
@@ -1414,7 +1415,7 @@ export default function AdminPanel() {
                           <div className="flex items-start gap-3 my-2">
                             <div className="h-16 w-16 flex-shrink-0 rounded-2xl bg-black/60 p-2 border border-white/5 flex items-center justify-center relative overflow-hidden">
                               <img
-                                src={p.image_url}
+                                src={mediaSrc(p.image_url)}
                                 alt={p.nom}
                                 className="h-full w-full object-contain transition-transform group-hover:scale-105"
                               />
@@ -1854,7 +1855,7 @@ export default function AdminPanel() {
                     {/* Image Preview with loader overlay */}
                     <div className="relative h-20 w-20 flex-shrink-0 mx-auto sm:mx-0 rounded-2xl bg-black/80 border border-white/15 p-2 flex items-center justify-center overflow-hidden">
                       <img
-                        src={productForm.image_url || '/products/can-citrus.svg'}
+                        src={mediaSrc(productForm.image_url) || '/products/can-citrus.svg'}
                         alt="Aperçu"
                         className="h-full w-full object-contain"
                         onError={(e) => {
@@ -2076,7 +2077,7 @@ export default function AdminPanel() {
             <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/60 p-3">
               <div className="h-12 w-12 flex-shrink-0 rounded-xl bg-black p-1 flex items-center justify-center">
                 <img
-                  src={productToDelete.image_url}
+                  src={mediaSrc(productToDelete.image_url)}
                   alt={productToDelete.nom}
                   className="h-full w-full object-contain"
                 />

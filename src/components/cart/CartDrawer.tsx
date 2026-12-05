@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
+import { mediaSrc } from '@/lib/media';
 
 export default function CartDrawer() {
   const {
@@ -158,7 +159,7 @@ export default function CartDrawer() {
                   {/* Thumbnail */}
                   <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-black/30 p-1">
                     <img
-                      src={item.image}
+                      src={mediaSrc(item.image)}
                       alt={item.name}
                       className="h-full w-full object-contain"
                     />
