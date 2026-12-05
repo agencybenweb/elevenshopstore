@@ -25,6 +25,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { siteConfig } from '@/config/site';
+import { getOrderPromo, cleanOrderNotes } from '@/lib/order-notes';
 
 /* ── Web Audio Chime Synthesizer ─────────── */
 function playStatusChime() {
@@ -589,9 +590,9 @@ export default function ConfirmationContent({
               </div>
 
               {/* Notes */}
-              {order.notes && (
-                <div className="rounded-2xl border border-white/5 bg-black/30 p-3 text-xs text-text-muted">
-                  <strong className="text-white">Remarque livreur :</strong> {order.notes}
+              {cleanOrderNotes(order.notes) && (
+                <div className="rounded-2xl border border-white/5 bg-black/30 p-3 text-xs text-text-muted whitespace-pre-line">
+                  <strong className="text-white">Remarque livreur :</strong> {cleanOrderNotes(order.notes)}
                 </div>
               )}
 
@@ -650,6 +651,12 @@ export default function ConfirmationContent({
                     <span className="font-mono text-white">{formatPrice(order.delivery_fee_cents)}</span>
                   )}
                 </div>
+                {getOrderPromo(order.notes) && (
+                  <div className="flex justify-between text-success">
+                    <span>🎟️ Bon du jeu</span>
+                    <span className="font-mono">−{formatPrice(getOrderPromo(order.notes)!.amountCents)}</span>
+                  </div>
+                )}
                 <div className="border-t border-white/10 pt-2 flex justify-between font-display text-2xl text-white">
                   <span>TOTAL À RÉGLER</span>
                   <span className="text-primary">{formatPrice(order.total_cents)}</span>

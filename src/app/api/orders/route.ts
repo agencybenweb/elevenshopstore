@@ -8,6 +8,7 @@ import { Order, OrderItem } from '@/types/database';
 import { ensureTelegramPollerStarted } from '@/lib/telegram-poller';
 import { isAlcoholItem } from '@/lib/alcohol';
 import { computeDeliveryQuote } from '@/lib/delivery-fee';
+import { validateVoucher, promoTag } from '@/lib/game';
 import { createCancelToken } from '@/lib/order-token';
 
 // Simple IP rate limit cache: IP -> timestamp[]
@@ -205,7 +206,18 @@ export async function POST(req: NextRequest) {
       console.warn(`[Orders] Distance non calculée pour ${input.postal_code} ${input.city} — frais de base appliqués.`);
     }
     const deliveryFeeCents = quote.feeCents;
-    const totalCents = subtotalCents + deliveryFeeCents;
+
+    // 9b. Bon du jeu (vérifié : signature, expiration, usage unique)
+    let promo: { code: string; amountCents: number } | null = null;
+    if (input.promo_code) {
+      const check = await validateVoucher(input.promo_code);
+      if (!check.ok) {
+        return NextResponse.json({ error: check.error, field: 'promo_code' }, { status: 400 });
+      }
+      const amountCents = Math.min(check.voucher.amountCents, subtotalCents + deliveryFeeCents);
+      promo = { code: check.voucher.code, amountCents };
+    }
+    const totalCents = subtotalCents + deliveryFeeCents - (promo?.amountCents ?? 0);
 
     // 10. Generate public code and order object
     const publicCode = generateOrderCode();
@@ -227,6 +239,7 @@ export async function POST(req: NextRequest) {
         input.lat !== undefined && input.lon !== undefined
           ? `📍 Position GPS du client : https://maps.google.com/?q=${input.lat.toFixed(6)},${input.lon.toFixed(6)}`
           : '',
+        promo ? promoTag(promo.code, promo.amountCents) : '',
       ]
         .filter(Boolean)
         .join('\n'),

@@ -131,7 +131,55 @@ export default function CheckoutView() {
 
   const deliveryFeeCents =
     totalItems === 0 ? 0 : deliveryQuote ? deliveryQuote.feeCents : cartDeliveryFeeCents;
-  const totalCents = subtotalCents + deliveryFeeCents;
+  // Bon du jeu "Ticket à gratter" : prérempli depuis /jeu (localStorage) ou ?promo=
+  const [promoInput, setPromoInput] = useState('');
+  const [promo, setPromo] = useState<{ code: string; amountCents: number; expiresAt: string } | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [isPromoChecking, setIsPromoChecking] = useState(false);
+
+  const applyPromo = async (raw: string) => {
+    const code = raw.trim();
+    if (!code) return;
+    setIsPromoChecking(true);
+    setPromoError(null);
+    try {
+      const res = await fetch('/api/game/voucher', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.voucher) throw new Error(data.error || 'Code promo invalide.');
+      setPromo(data.voucher);
+      setPromoInput(data.voucher.code);
+    } catch (err: any) {
+      setPromo(null);
+      setPromoError(err.message || 'Code promo invalide.');
+    } finally {
+      setIsPromoChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    let initial = '';
+    try {
+      initial = new URLSearchParams(window.location.search).get('promo') || '';
+      if (!initial) {
+        const saved = JSON.parse(localStorage.getItem('eleven_game_voucher') || 'null');
+        if (saved?.code && new Date(saved.expiresAt).getTime() > Date.now()) initial = saved.code;
+      }
+    } catch {
+      // stockage indisponible
+    }
+    if (initial) {
+      setPromoInput(initial);
+      applyPromo(initial);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const promoDiscountCents = promo ? Math.min(promo.amountCents, subtotalCents + deliveryFeeCents) : 0;
+  const totalCents = subtotalCents + deliveryFeeCents - promoDiscountCents;
 
   // Submission state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -199,6 +247,7 @@ export default function CheckoutView() {
         payment_method: paymentMethod,
         is_adult_confirmed: isAdultConfirmed,
         honeypot,
+        promo_code: promo?.code || '',
         items: items.map((i) => ({
           product_id: i.id,
           quantity: i.quantity,
@@ -214,7 +263,19 @@ export default function CheckoutView() {
       const data = await res.json();
 
       if (!res.ok || !data.success) {
+        if (data.field === 'promo_code') {
+          setPromo(null);
+          setPromoError(data.error);
+        }
         throw new Error(data.error || 'Une erreur est survenue lors de la commande.');
+      }
+
+      if (promo) {
+        try {
+          localStorage.removeItem('eleven_game_voucher');
+        } catch {
+          // ignore
+        }
       }
 
       // Jeton permettant au client d'annuler sa commande depuis la page de suivi
@@ -409,6 +470,56 @@ export default function CheckoutView() {
                     <span className="font-mono text-white">{formatPrice(deliveryFeeCents)}</span>
                   )}
                 </div>
+                {promo && (
+                  <div className="flex justify-between text-success">
+                    <span>🎟️ Bon du jeu</span>
+                    <span className="font-mono">−{formatPrice(promoDiscountCents)}</span>
+                  </div>
+                )}
+
+                {/* Code promo (ticket du jeu) */}
+                <div className="pt-1">
+                  {promo ? (
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-success/30 bg-success/10 px-3 py-2 text-xs">
+                      <span className="text-success font-semibold">Code {promo.code} appliqué</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPromo(null);
+                          setPromoInput('');
+                        }}
+                        className="text-white/50 hover:text-white"
+                      >
+                        Retirer
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={promoInput}
+                        onChange={(e) => setPromoInput(e.target.value)}
+                        placeholder="Code promo (ex. JEU-XXXX-…)"
+                        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white placeholder:text-white/30 focus:border-primary focus:outline-none font-mono uppercase"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => applyPromo(promoInput)}
+                        disabled={isPromoChecking || !promoInput.trim()}
+                        className="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-40"
+                      >
+                        {isPromoChecking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Appliquer'}
+                      </button>
+                    </div>
+                  )}
+                  {promoError && <p className="mt-1 text-[11px] text-error">{promoError}</p>}
+                  {!promo && (
+                    <Link href="/jeu" className="mt-1 inline-block text-[11px] text-primary hover:underline">
+                      🎰 Pas de code ? Tentez votre chance au ticket à gratter
+                    </Link>
+                  )}
+                </div>
+
                 <div className="border-t border-white/10 pt-3 flex justify-between font-display text-2xl text-white">
                   <span>TOTAL</span>
                   <span className="text-primary">{formatPrice(totalCents)}</span>

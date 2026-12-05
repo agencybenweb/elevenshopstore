@@ -68,6 +68,9 @@ export const orderFormSchema = z.object({
     )
     .min(1, { message: 'Votre panier est vide.' }),
 
+  // Bon du jeu "Ticket à gratter" (optionnel)
+  promo_code: z.string().trim().max(40).optional().default(''),
+
   // Anti-spam honeypot — must remain empty
   honeypot: z.string().max(0, { message: 'Bot detected' }).optional().default(''),
 });

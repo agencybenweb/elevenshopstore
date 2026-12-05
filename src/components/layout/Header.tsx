@@ -17,6 +17,7 @@ export default function Header() {
   const navLinks = [
     { label: 'Accueil', href: '/' },
     { label: 'Catalogue', href: '/catalogue' },
+    { label: '🎰 Ticket à gratter', href: '/jeu' },
     { label: 'Contact', href: '/#contact' },
   ];
 

@@ -1,5 +1,6 @@
 import { Order, OrderItem } from '@/types/database';
 import { isAlcoholItem } from '@/lib/alcohol';
+import { getOrderPromo, cleanOrderNotes } from '@/lib/order-notes';
 
 // Server-safe price formatter (cannot use client-only hooks here)
 function formatPrice(cents: number): string {
@@ -65,6 +66,11 @@ export function formatOrderTelegramMessage(
     )}</b>`;
   }
 
+  const promo = getOrderPromo(order.notes);
+  const promoLine = promo
+    ? `\n🎟️ <b>Bon jeu ${promo.code} :</b> −${formatPrice(promo.amountCents)}`
+    : '';
+
   let text = `${statusHeader}
 
 🛒 <b>ARTICLES :</b>
@@ -75,7 +81,7 @@ ${itemsText}
     order.delivery_fee_cents === 0
       ? '<b>OFFERT</b>'
       : formatPrice(order.delivery_fee_cents)
-  }
+  }${promoLine}
 💎 <b>TOTAL À RÉGLER : ${formatPrice(order.total_cents)}</b>
 💳 <b>Mode de paiement :</b> ${paymentText}
 
@@ -87,7 +93,7 @@ ${itemsText}
     text += `\n🏢 <b>Complément :</b> ${escapeHtml(order.address_extra)}`;
   }
   if (order.notes) {
-    const cleanNotes = order.notes.replace('[ARRIVED]', '').trim();
+    const cleanNotes = cleanOrderNotes(order.notes);
     if (cleanNotes) {
       text += `\n📝 <b>Remarques :</b> <i>${escapeHtml(cleanNotes)}</i>`;
     }

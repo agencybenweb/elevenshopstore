@@ -57,6 +57,15 @@ export const siteConfig = {
     maxKm: 30,
   },
 
+  /* Jeu "Ticket à gratter" (page /jeu) */
+  game: {
+    winChance: 0.5, // vraie probabilité de gagner le gros lot (annoncée « au moins 1 chance sur 3 »)
+    winCents: 300, // bon gagnant : -3 € sur une livraison
+    consolationCents: 150, // bon perdant : -1,50 €
+    validityHours: 24, // durée de validité des deux bons
+    cooldownDays: 7, // une partie par semaine
+  },
+
   social: {
     snapchat: 'Amandefacile',
     instagram: '',

@@ -6,6 +6,7 @@ import { formatPrice } from '@/hooks/use-utils';
 import { updateGlobalSettings } from '@/stores/settings';
 import Link from 'next/link';
 import { DEMO_CATEGORIES } from '@/lib/demo-data';
+import { getOrderPromo, cleanOrderNotes } from '@/lib/order-notes';
 import {
   Package,
   ShoppingBag,
@@ -1098,9 +1099,15 @@ export default function AdminPanel() {
                               Complément : {o.address_extra}
                             </p>
                           )}
-                          {o.notes && o.notes.replace('[ARRIVED]', '').trim() && (
-                            <p className="rounded-xl bg-black/40 p-2 text-warning/90 mt-1">
-                              Note : {o.notes.replace('[ARRIVED]', '').trim()}
+                          {cleanOrderNotes(o.notes) && (
+                            <p className="rounded-xl bg-black/40 p-2 text-warning/90 mt-1 whitespace-pre-line">
+                              Note : {cleanOrderNotes(o.notes)}
+                            </p>
+                          )}
+                          {getOrderPromo(o.notes) && (
+                            <p className="rounded-xl bg-primary/10 p-2 text-primary mt-1 font-semibold">
+                              🎟️ Bon jeu {getOrderPromo(o.notes)!.code} : −
+                              {(getOrderPromo(o.notes)!.amountCents / 100).toFixed(2).replace('.', ',')} €
                             </p>
                           )}
                         </div>
