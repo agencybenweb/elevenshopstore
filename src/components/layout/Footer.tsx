@@ -14,7 +14,17 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <p className="font-display text-2xl tracking-wider text-white">
-              ELEVEN<span className="text-primary">.</span>
+              ELEVEN
+              {/* Easter egg : le point rose mène au mini-jeu Eleven Rush */}
+              <Link
+                href="/rush"
+                prefetch={false}
+                aria-label="Surprise"
+                title="🎅"
+                className="relative -m-3 inline-block p-3 text-primary transition-all duration-300 hover:scale-150 hover:drop-shadow-[0_0_8px_#FF2A85] active:scale-150"
+              >
+                .
+              </Link>
             </p>
             <p className="mt-3 text-sm leading-relaxed text-text-muted">
               Votre épicerie de nuit à Roanne.
