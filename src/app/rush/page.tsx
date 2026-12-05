@@ -22,7 +22,7 @@ export default function RushPage() {
           </h1>
           <p className="mt-2 text-sm text-text-muted">
             Aide Capitaine Onze à traverser Roanne de nuit avec son jetpack, gobe les fruits du dragon et fais le
-            meilleur score. Les 2 premiers gagnent leurs courses !
+            meilleur score. Les 2 premiers gagnent un bon d&apos;achat à dépenser en magasin !
           </p>
         </div>
         <RushGame />

@@ -80,7 +80,7 @@ export const siteConfig = {
     endsAt: '2026-12-16T17:00:00Z', // mercredi 16 déc. 18:00 (Paris)
     livesPerDay: 2, // vies par jour (heure de Paris)
     bonusLivesPerDay: 1, // vie en plus chaque jour après une preuve Snap validée
-    prizes: ['30 € de courses offertes', '15 € de courses offertes'], // 1er, 2e
+    prizes: ['20 € à dépenser en magasin', '10 € à dépenser en magasin'], // 1er, 2e
   },
 
   social: {

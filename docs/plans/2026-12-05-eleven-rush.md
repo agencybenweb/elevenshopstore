@@ -94,7 +94,7 @@ Bebas Neue style bold condensed typography, anime chibi style, very eye-catching
   - **❓ 2 vies pour tout le concours, ou 2 vies par jour ?** Je recommande **2 par jour** : les gens reviennent chaque jour pour améliorer leur score, c'est ça qui fait vivre le classement. Avec 2 vies au total, la plupart des joueurs auront fini en 3 minutes.
 - **Égalité** : celui qui a atteint le score en premier passe devant.
 - **Gagnants** : 1er et 2e à la fin de la saison, contactés par e-mail et annoncés sur Snap.
-  - **❓ Quels lots ?** Exemples : 1er = 30 € de courses offertes, 2e = 15 €, plus bon −3 € pour tout le top 10.
+  - **Lots** : 1er = 20 € à dépenser en magasin, 2e = 10 € à dépenser en magasin.
 - **Règlement** affiché sur la page (jeu gratuit, sans obligation d'achat, dates, lots, désignation des gagnants, exclusion des tricheurs).
 
 ## 5. La 3e vie « pub Eleven »
