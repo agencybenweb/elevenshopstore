@@ -71,6 +71,18 @@ export const siteConfig = {
     endsAt: '2026-12-07T01:30:00Z',
   },
 
+  /* Mini-jeu concours "Eleven Rush" (page /rush) — saison de 5 jours */
+  rush: {
+    season: 's1', // changer d'identifiant = nouvelle saison (classement remis à zéro)
+    name: 'Eleven Rush',
+    // Dates en UTC. Avant le début : mode entraînement seulement (scores non enregistrés)
+    startsAt: '2026-12-11T17:00:00Z', // vendredi 11 déc. 18:00 (Paris)
+    endsAt: '2026-12-16T17:00:00Z', // mercredi 16 déc. 18:00 (Paris)
+    livesPerDay: 2, // vies par jour (heure de Paris)
+    bonusLivesPerDay: 1, // vie en plus chaque jour après une preuve Snap validée
+    prizes: ['30 € de courses offertes', '15 € de courses offertes'], // 1er, 2e
+  },
+
   social: {
     snapchat: 'elevenshop42300',
     instagram: '',

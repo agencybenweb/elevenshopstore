@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" width="640" height="760">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#2a0a1a"/>
+      <stop offset="1" stop-color="#0a0a0a"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9b8"/>
+      <stop offset="1" stop-color="#f3b98f"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8a55"/>
+      <stop offset="1" stop-color="#e2541f"/>
+    </linearGradient>
+    <linearGradient id="can" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6b7280"/>
+      <stop offset=".35" stop-color="#f4f5f7"/>
+      <stop offset=".7" stop-color="#9ca3af"/>
+      <stop offset="1" stop-color="#4b5563"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset=".35" stop-color="#FF2A85"/>
+      <stop offset="1" stop-color="#FF2A85" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="pitaya" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ff7ab8"/>
+      <stop offset="1" stop-color="#d1146a"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="640" height="760" fill="url(#bg)"/>
+  <!-- étoiles / nuit -->
+  <g fill="#fff" opacity=".6">
+    <circle cx="60" cy="80" r="2"/><circle cx="560" cy="60" r="2.5"/><circle cx="520" cy="200" r="1.5"/>
+    <circle cx="90" cy="300" r="1.5"/><circle cx="590" cy="420" r="2"/><circle cx="40" cy="520" r="2"/>
+  </g>
+  <circle cx="540" cy="120" r="34" fill="#fbbf24" opacity=".9"/>
+  <circle cx="555" cy="110" r="30" fill="#2a0a1a"/>
+
+  <!-- flammes du jetpack -->
+  <path d="M232 560 q-18 60 0 120 q18 -60 0 -120z" fill="url(#flame)" filter="url(#glow)"/>
+  <path d="M408 560 q-18 60 0 120 q18 -60 0 -120z" fill="url(#flame)" filter="url(#glow)"/>
+
+  <!-- jetpack canettes -->
+  <g stroke="#111" stroke-width="5">
+    <rect x="200" y="400" width="64" height="160" rx="14" fill="url(#can)"/>
+    <rect x="376" y="400" width="64" height="160" rx="14" fill="url(#can)"/>
+  </g>
+  <rect x="206" y="450" width="52" height="40" fill="#FF2A85"/>
+  <rect x="382" y="450" width="52" height="40" fill="#FF2A85"/>
+  <text x="232" y="478" font-family="Impact, sans-serif" font-size="26" fill="#fff" text-anchor="middle">E.</text>
+  <text x="408" y="478" font-family="Impact, sans-serif" font-size="26" fill="#fff" text-anchor="middle">E.</text>
+
+  <!-- jambes + baskets -->
+  <g stroke="#111" stroke-width="5" stroke-linejoin="round">
+    <rect x="262" y="560" width="46" height="70" rx="10" fill="#1a1a1e"/>
+    <rect x="332" y="560" width="46" height="70" rx="10" fill="#1a1a1e"/>
+    <path d="M250 630 h66 q10 0 10 14 v12 h-86 v-10 q0 -16 10 -16z" fill="#fafafa"/>
+    <path d="M324 630 h66 q10 0 10 14 v12 h-86 v-10 q0 -16 10 -16z" fill="#fafafa"/>
+  </g>
+  <path d="M262 642 l30 0 M336 642 l30 0" stroke="#FF2A85" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- corps : blouson orange -->
+  <path d="M250 430 q70 -40 140 0 l12 140 h-164z" fill="url(#jacket)" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M300 432 v136 M340 432 v136" stroke="#111" stroke-width="3" opacity=".5"/>
+  <path d="M300 440 l20 30 l20 -30" fill="#1a1a1e" stroke="#111" stroke-width="4"/>
+
+  <!-- bras gauche (salut) -->
+  <path d="M252 450 q-50 -10 -70 -70" fill="none" stroke="#111" stroke-width="34" stroke-linecap="round"/>
+  <path d="M252 450 q-50 -10 -70 -70" fill="none" stroke="url(#jacket)" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="180" cy="372" r="20" fill="url(#skin)" stroke="#111" stroke-width="5"/>
+
+  <!-- bras droit tenant le fruit du dragon -->
+  <path d="M388 450 q50 10 66 -40" fill="none" stroke="#111" stroke-width="34" stroke-linecap="round"/>
+  <path d="M388 450 q50 10 66 -40" fill="none" stroke="url(#jacket)" stroke-width="24" stroke-linecap="round"/>
+  <g transform="translate(470 360) rotate(-15)">
+    <ellipse rx="46" ry="56" fill="url(#pitaya)" stroke="#111" stroke-width="5"/>
+    <g fill="#34d399" stroke="#111" stroke-width="3">
+      <path d="M-40 -20 q-26 -10 -30 -34 q22 6 34 22z"/>
+      <path d="M38 -24 q26 -14 34 -38 q-24 4 -38 26z"/>
+      <path d="M-42 26 q-28 4 -40 -14 q24 -6 40 4z"/>
+      <path d="M42 22 q28 6 40 -10 q-24 -8 -40 2z"/>
+      <path d="M-8 -54 q-4 -26 12 -40 q8 22 -2 40z"/>
+    </g>
+  </g>
+  <circle cx="456" cy="410" r="20" fill="url(#skin)" stroke="#111" stroke-width="5"/>
+
+  <!-- écharpe rose -->
+  <path d="M262 420 q58 30 116 0 q8 18 -4 30 q-54 22 -108 0 q-12 -12 -4 -30z" fill="#FF2A85" stroke="#111" stroke-width="5"/>
+  <path d="M370 440 q60 10 96 60 q-50 -10 -86 -30z" fill="#FF2A85" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- tête -->
+  <circle cx="320" cy="300" r="118" fill="url(#skin)" stroke="#111" stroke-width="6"/>
+  <!-- cheveux en pointes -->
+  <path d="M206 290 l-8 -40 l28 18 l-4 -44 l34 30 l6 -40 l30 34 l18 -38 l22 38 l26 -30 l6 40 l32 -24 l-2 42 l28 -14 l-10 44 q-60 -40 -206 -16z" fill="#1a1a1e" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+  <!-- yeux -->
+  <ellipse cx="276" cy="306" rx="22" ry="28" fill="#fff" stroke="#111" stroke-width="5"/>
+  <ellipse cx="364" cy="306" rx="22" ry="28" fill="#fff" stroke="#111" stroke-width="5"/>
+  <circle cx="282" cy="312" r="13" fill="#1a1a1e"/>
+  <circle cx="370" cy="312" r="13" fill="#1a1a1e"/>
+  <circle cx="287" cy="306" r="5" fill="#fff"/>
+  <circle cx="375" cy="306" r="5" fill="#fff"/>
+  <path d="M252 270 q24 -14 46 -2 M342 268 q24 -12 46 2" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <!-- joues -->
+  <ellipse cx="248" cy="350" rx="16" ry="9" fill="#FF2A85" opacity=".35"/>
+  <ellipse cx="392" cy="350" rx="16" ry="9" fill="#FF2A85" opacity=".35"/>
+  <!-- grand sourire -->
+  <path d="M272 352 q48 52 96 0 q-48 18 -96 0z" fill="#7a1033" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M282 356 q38 10 76 0 v8 q-38 8 -76 0z" fill="#fff"/>
+
+  <!-- tricorne noir avec emblème E. -->
+  <path d="M168 226 q152 -70 304 0 q-30 -20 -40 -70 q-112 -60 -224 0 q-10 50 -40 70z" fill="#121214" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M176 222 q144 -52 288 0" fill="none" stroke="#FF2A85" stroke-width="6" filter="url(#glow)"/>
+  <text x="312" y="200" font-family="Impact, 'Bebas Neue', sans-serif" font-size="64" fill="#fff" text-anchor="middle">E</text>
+  <circle cx="346" cy="192" r="10" fill="#FF2A85" filter="url(#glow)"/>
+
+  <!-- titre -->
+  <text x="320" y="712" font-family="Impact, 'Bebas Neue', sans-serif" font-size="46" fill="#FF2A85" text-anchor="middle" letter-spacing="3">CAPITAINE ONZE</text>
+  <text x="320" y="742" font-family="Arial, sans-serif" font-size="16" fill="#ffffff" opacity=".7" text-anchor="middle" letter-spacing="4">MASCOTTE ELEVEN SHOP · CROQUIS</text>
+</svg>

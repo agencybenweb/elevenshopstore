@@ -42,6 +42,13 @@ export default function ConfidentialitePage() {
               uniquement à appliquer le règlement du jeu (une partie par personne et par semaine) et à lutter contre la
               fraude ; elles sont conservées au maximum 12 mois.
             </p>
+            <p className="mt-3">
+              Si vous participez au concours « Eleven Rush », nous enregistrons votre pseudo (affiché dans le classement
+              public), votre adresse e-mail, vos scores et parties, votre adresse IP, le type de navigateur et, si vous
+              l&apos;envoyez, la capture d&apos;écran de votre story Snap. Ces données servent uniquement à organiser le
+              concours (vies, classement, lutte contre la triche, contact des gagnants) et sont supprimées au plus tard
+              3 mois après la fin du concours.
+            </p>
           </section>
 
           <section>

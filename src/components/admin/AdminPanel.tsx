@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { DEMO_CATEGORIES } from '@/lib/demo-data';
 import { getOrderPromo, cleanOrderNotes } from '@/lib/order-notes';
 import GamePlaysPanel from '@/components/admin/GamePlaysPanel';
+import RushAdminPanel from '@/components/admin/RushAdminPanel';
 import {
   Package,
   ShoppingBag,
@@ -48,6 +49,7 @@ import {
   Camera,
   Loader2,
   Ticket,
+  Trophy,
 } from 'lucide-react';
 
 /* ── Web Audio Chime Synthesizer ─────────── */
@@ -208,7 +210,7 @@ export default function AdminPanel() {
   const [showPassword, setShowPassword] = useState<boolean>(false);
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'settings' | 'stats' | 'game'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'settings' | 'stats' | 'game' | 'rush'>('orders');
 
   // Realtime Orders
   const [orders, setOrders] = useState<Order[]>([]);
@@ -959,6 +961,18 @@ export default function AdminPanel() {
             <Ticket className="h-4 w-4" />
             <span>Jeu (joueurs)</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('rush')}
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
+              activeTab === 'rush'
+                ? 'bg-primary text-black font-bold shadow-glow'
+                : 'text-white/70 hover:bg-white/5 hover:text-white'
+            }`}
+          >
+            <Trophy className="h-4 w-4" />
+            <span>Concours</span>
+          </button>
         </div>
       </div>
 
@@ -1673,6 +1687,7 @@ export default function AdminPanel() {
             TAB 5: JEU — joueurs du ticket à gratter
             ══════════════════════════════════════ */}
         {activeTab === 'game' && <GamePlaysPanel getAuthHeaders={getAuthHeaders} />}
+        {activeTab === 'rush' && <RushAdminPanel getAuthHeaders={getAuthHeaders} />}
 
         {/* ══════════════════════════════════════
             TAB 4: STATISTIQUES
