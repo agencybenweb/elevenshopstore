@@ -4,7 +4,7 @@ import { siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Ticket à gratter — Eleven Shop Roanne | Gagnez une réduction sur votre livraison',
-  description: `Grattez votre ticket Eleven Shop : au moins 1 chance sur 3 de gagner −3 € sur votre livraison, et −1,50 € offerts sinon. Une partie par semaine.`,
+  description: `Grattez votre ticket Eleven Shop : au moins 1 chance sur 3 de gagner −3 € sur votre livraison, et −1,50 € offerts sinon. Offre limitée 48 h.`,
 };
 
 export default function JeuPage() {
@@ -13,14 +13,14 @@ export default function JeuPage() {
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="mb-8 text-center">
           <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            100 % gagnant · 1 partie par semaine
+            Offre limitée 48 h · 100 % gagnant
           </span>
           <h1 className="mt-3 font-display text-4xl tracking-wide text-white md:text-6xl">
             TICKET À GRATTER
           </h1>
           <p className="mt-2 text-sm text-text-muted">
             Grattez, gagnez, commandez : votre réduction s&apos;applique sur votre prochaine livraison{' '}
-            {siteConfig.name} dans les {siteConfig.game.validityHours} h.
+            {siteConfig.name} dans les {siteConfig.game.validityHours} h. Jeu ouvert 48 h seulement !
           </p>
         </div>
         <ScratchGame />

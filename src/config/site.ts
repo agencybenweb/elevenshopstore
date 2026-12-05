@@ -62,12 +62,15 @@ export const siteConfig = {
     winChance: 0.5, // vraie probabilité de gagner le gros lot (annoncée « au moins 1 chance sur 3 »)
     winCents: 300, // bon gagnant : -3 € sur une livraison
     consolationCents: 150, // bon perdant : -1,50 €
-    validityHours: 24, // durée de validité des deux bons
+    validityHours: 48, // durée de validité des deux bons
     cooldownDays: 7, // une partie par semaine
+    // Opération limitée : jeu ouvert 48 h, jusqu'au lundi 7 décembre 02:30 (heure de Paris) — dates en UTC
+    startsAt: '2026-12-05T01:00:00Z',
+    endsAt: '2026-12-07T01:30:00Z',
   },
 
   social: {
-    snapchat: 'Amandefacile',
+    snapchat: 'elevenshop42300',
     instagram: '',
     facebook: '',
     telegram: '',

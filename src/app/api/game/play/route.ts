@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { drawVoucher, parseVoucher } from '@/lib/game';
+import { drawVoucher, parseVoucher, gameWindow } from '@/lib/game';
 import { siteConfig } from '@/config/site';
 
 /**
@@ -41,17 +41,32 @@ function nextPlayAt(playedAt: number) {
 /** État : a-t-il déjà joué cette semaine ? (renvoie son ticket le cas échéant) */
 export async function GET(req: NextRequest) {
   const played = readPlayed(req);
+  const window = gameWindow();
   if (played) {
     return NextResponse.json({
+      window,
       canPlay: false,
       voucher: played.voucher,
       nextPlayAt: nextPlayAt(played.playedAt),
     });
   }
-  return NextResponse.json({ canPlay: true });
+  return NextResponse.json({ window, canPlay: window.status === 'open' });
 }
 
 export async function POST(req: NextRequest) {
+  const window = gameWindow();
+  if (window.status !== 'open') {
+    return NextResponse.json(
+      {
+        window,
+        error:
+          window.status === 'ended'
+            ? 'Le jeu est terminé. Merci à tous les participants !'
+            : "Le jeu n'a pas encore commencé.",
+      },
+      { status: 403 }
+    );
+  }
   const played = readPlayed(req);
   if (played) {
     return NextResponse.json(

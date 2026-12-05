@@ -240,6 +240,8 @@ export default function ScratchGame() {
   const [nextPlayAt, setNextPlayAt] = useState<string | null>(null);
   const [phase, setPhase] = useState<'idle' | 'drawing' | 'scratching' | 'revealed'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [gameStatus, setGameStatus] = useState<'open' | 'ended' | 'upcoming'>('open');
+  const gameCountdown = useCountdown(gameStatus === 'open' ? siteConfig.game.endsAt : null);
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const countdown = useCountdown(phase === 'revealed' && voucher ? voucher.expiresAt : null);
@@ -256,6 +258,7 @@ export default function ScratchGame() {
     fetch('/api/game/play', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {
+        if (d.window?.status) setGameStatus(d.window.status);
         if (!d.canPlay && d.voucher) {
           setVoucher(d.voucher);
           setNextPlayAt(d.nextPlayAt);
@@ -278,6 +281,7 @@ export default function ScratchGame() {
         remember(d.voucher);
         setPhase(res.ok ? 'scratching' : 'revealed');
       } else {
+        if (d.window?.status) setGameStatus(d.window.status);
         setError(d.error || 'Le jeu est indisponible pour le moment.');
         setNextPlayAt(d.nextPlayAt || null);
         setPhase('idle');
@@ -329,10 +333,16 @@ export default function ScratchGame() {
   };
 
   const win = voucher?.kind === 'win';
-  const { winCents, consolationCents, validityHours, cooldownDays } = siteConfig.game;
+  const { winCents, consolationCents, validityHours } = siteConfig.game;
 
   return (
     <div className="mx-auto max-w-xl">
+      {gameStatus === 'open' && gameCountdown && gameCountdown !== 'expiré' && (
+        <p className="mb-4 text-center text-sm font-semibold text-primary">
+          ⏳ Offre limitée : fin du jeu dans {gameCountdown}
+        </p>
+      )}
+
       {/* ── Ticket ── */}
       <div className="relative rounded-3xl border-2 border-primary/60 bg-surface-elevated p-5 shadow-glow sm:p-7">
         <div className="text-center">
@@ -376,6 +386,12 @@ export default function ScratchGame() {
         <div className="mt-5 border-t-2 border-dashed border-white/15 pt-4 text-center">
           {loading ? (
             <Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" />
+          ) : (phase === 'idle' || phase === 'drawing') && gameStatus !== 'open' ? (
+            <p className="text-sm font-semibold text-white/80">
+              {gameStatus === 'ended'
+                ? 'Le jeu est terminé. Merci à tous les participants ! 🙏'
+                : "Le jeu n'a pas encore commencé, revenez très vite !"}
+            </p>
           ) : phase === 'idle' || phase === 'drawing' ? (
             <button
               type="button"
@@ -450,7 +466,6 @@ export default function ScratchGame() {
           </div>
           <p className="text-center text-xs text-white/50">
             Le code est déjà enregistré : il s&apos;applique tout seul à votre commande sur ce téléphone.
-            {nextPlayAt && <> Prochaine partie possible le {formatDate(nextPlayAt)}.</>}
           </p>
         </div>
       )}
@@ -460,7 +475,11 @@ export default function ScratchGame() {
         <summary className="cursor-pointer font-semibold text-white/80">Règlement du jeu</summary>
         <ul className="mt-3 list-disc space-y-1.5 pl-4">
           <li>Jeu gratuit et sans obligation d&apos;achat, organisé par Eleven Shop (Roanne).</li>
-          <li>Une partie par personne et par appareil tous les {cooldownDays} jours.</li>
+          <li>
+            Opération limitée : jeu ouvert du {formatDate(siteConfig.game.startsAt)} au{' '}
+            {formatDate(siteConfig.game.endsAt)} (heure de Paris).
+          </li>
+          <li>Une partie par personne et par appareil pendant l&apos;opération.</li>
           <li>
             Chaque ticket est gagnant : bon de −{euros(winCents)} (probabilité réelle : 50 %, soit au moins 1 chance
             sur 3) ou bon de −{euros(consolationCents)} (50 %).

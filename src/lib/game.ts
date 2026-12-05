@@ -116,6 +116,17 @@ export function parseVoucher(input: string): Voucher | null {
   };
 }
 
+/** Le jeu n'est ouvert que pendant l'opération (startsAt → endsAt) */
+export function gameWindow(now = Date.now()) {
+  const start = new Date(siteConfig.game.startsAt).getTime();
+  const end = new Date(siteConfig.game.endsAt).getTime();
+  return {
+    startsAt: siteConfig.game.startsAt,
+    endsAt: siteConfig.game.endsAt,
+    status: now < start ? ('upcoming' as const) : now >= end ? ('ended' as const) : ('open' as const),
+  };
+}
+
 /** Tirage au sort côté serveur (le navigateur ne peut pas choisir le résultat) */
 export function drawVoucher(): Voucher {
   const win = randomInt(0, 1_000_000) < winChance * 1_000_000;
@@ -151,7 +162,7 @@ export async function validateVoucher(input: string): Promise<VoucherCheck> {
   const voucher = parseVoucher(input);
   if (!voucher) return { ok: false, error: 'Code promo invalide.' };
   if (Date.now() > new Date(voucher.expiresAt).getTime()) {
-    return { ok: false, error: 'Ce bon a expiré (valable 24 h).' };
+    return { ok: false, error: `Ce bon a expiré (valable ${validityHours} h).` };
   }
   if (await isVoucherUsed(voucher.code)) {
     return { ok: false, error: 'Ce bon a déjà été utilisé.' };

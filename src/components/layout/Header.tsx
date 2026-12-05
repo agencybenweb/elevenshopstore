@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useScrolled } from '@/hooks/use-utils';
 import { useCart } from '@/stores/cart';
+import { siteConfig } from '@/config/site';
 import { Menu, X, ShoppingBag, Shield } from 'lucide-react';
 
 export default function Header() {
@@ -17,7 +18,10 @@ export default function Header() {
   const navLinks = [
     { label: 'Accueil', href: '/' },
     { label: 'Catalogue', href: '/catalogue' },
-    { label: '🎰 Ticket à gratter', href: '/jeu' },
+    // lien du jeu affiché seulement pendant l'opération
+    ...(mounted && Date.now() < new Date(siteConfig.game.endsAt).getTime()
+      ? [{ label: '🎰 Ticket à gratter', href: '/jeu' }]
+      : []),
     { label: 'Contact', href: '/#contact' },
   ];
 

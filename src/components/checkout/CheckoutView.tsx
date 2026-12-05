@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCart } from '@/stores/cart';
 import { formatPrice } from '@/hooks/use-utils';
+import { siteConfig } from '@/config/site';
 import {
   isAlcoholItem,
   isAlcoholCurfewActive,
@@ -513,7 +514,7 @@ export default function CheckoutView() {
                     </div>
                   )}
                   {promoError && <p className="mt-1 text-[11px] text-error">{promoError}</p>}
-                  {!promo && (
+                  {!promo && Date.now() < new Date(siteConfig.game.endsAt).getTime() && (
                     <Link href="/jeu" className="mt-1 inline-block text-[11px] text-primary hover:underline">
                       🎰 Pas de code ? Tentez votre chance au ticket à gratter
                     </Link>
