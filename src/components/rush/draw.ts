@@ -316,13 +316,22 @@ export class Renderer {
     ctx.restore();
   }
 
-  /** Capitaine Onze : tricorne « E. », cheveux en pointes, écharpe rose, jetpack canettes */
+  /**
+   * Capitaine Onze : tricorne à insigne « E. », cheveux en pointes, écharpe rose,
+   * blouson orange, baskets, jetpack de deux canettes. Dessin vectoriel ombré,
+   * cadré dans le cercle de collision (≈ 17 px de rayon).
+   */
   drawCaptain(ctx: CanvasRenderingContext2D, x: number, y: number, vy: number, invincible: number, dead: boolean) {
     const angle = dead ? 1.2 : Math.max(-0.45, Math.min(0.9, vy * 0.07));
     const sinceFlap = this.t - this.lastFlap;
+    const flapping = !dead && sinceFlap < 10;
+    const INK = '#1b0d14';
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
     if (invincible > 0) {
       ctx.save();
       ctx.shadowColor = AMBER;
@@ -335,138 +344,397 @@ export class Renderer {
       ctx.restore();
     }
 
-    // flammes du jetpack
+    /* ── flammes du jetpack ── */
     if (!dead) {
-      const len = 10 + (sinceFlap < 12 ? 18 - sinceFlap : 4) + Math.random() * 5;
-      for (const fx of [-17, -9]) {
-        const fg = ctx.createLinearGradient(0, 12, 0, 12 + len);
-        fg.addColorStop(0, '#fff3b0');
-        fg.addColorStop(0.4, PINK);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const base = 9 + (sinceFlap < 12 ? 16 - sinceFlap : 3);
+      for (const fx of [-19, -10]) {
+        const len = base + Math.random() * 5;
+        const fg = ctx.createLinearGradient(0, 15, 0, 15 + len);
+        fg.addColorStop(0, 'rgba(255,243,176,0.95)');
+        fg.addColorStop(0.35, 'rgba(255,42,133,0.85)');
         fg.addColorStop(1, 'rgba(255,42,133,0)');
         ctx.fillStyle = fg;
         ctx.beginPath();
-        ctx.moveTo(fx - 4, 12);
-        ctx.quadraticCurveTo(fx, 12 + len * 1.3, fx + 4, 12);
+        ctx.moveTo(fx - 3.6, 15);
+        ctx.bezierCurveTo(fx - 3, 15 + len * 0.6, fx - 0.6, 15 + len, fx, 15 + len * 1.15);
+        ctx.bezierCurveTo(fx + 0.6, 15 + len, fx + 3, 15 + len * 0.6, fx + 3.6, 15);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath();
+        ctx.ellipse(fx, 17 + len * 0.12, 1.4, 2 + len * 0.12, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     }
-    // canettes du jetpack
-    for (const cx of [-21, -13]) {
-      const cg = ctx.createLinearGradient(cx, 0, cx + 8, 0);
-      cg.addColorStop(0, '#6b7280');
-      cg.addColorStop(0.4, '#f4f5f7');
-      cg.addColorStop(1, '#4b5563');
-      ctx.fillStyle = cg;
-      roundRect(ctx, cx, -8, 8, 21, 3);
+
+    /* ── écharpe : deux pans qui flottent derrière ── */
+    const wave = Math.sin(this.t / 4);
+    const wave2 = Math.sin(this.t / 4 + 1.3);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    for (const [dy, w, len, ph] of [
+      [0, 5, 26, wave],
+      [4, 4, 20, wave2],
+    ] as const) {
+      const sg = ctx.createLinearGradient(-4, 0, -4 - len, 0);
+      sg.addColorStop(0, '#ff4f9a');
+      sg.addColorStop(1, '#c8125e');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.moveTo(-3, 2 + dy);
+      ctx.bezierCurveTo(-10, 1 + dy + ph * 2, -len * 0.7, 2 + dy - ph * 3, -len - 4, 3 + dy + ph * 3);
+      ctx.lineTo(-len - 1, 3 + dy + w + ph * 2.4);
+      ctx.bezierCurveTo(-len * 0.7, 3 + dy + w - ph * 2, -10, 3 + dy + w + ph, -3, 2 + dy + w);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = PINK;
-      ctx.fillRect(cx, -1, 8, 6);
+      ctx.stroke();
     }
 
-    // écharpe qui flotte
-    const wave = Math.sin(this.t / 4) * 3;
-    ctx.fillStyle = PINK;
-    ctx.beginPath();
-    ctx.moveTo(-6, 4);
-    ctx.quadraticCurveTo(-20, 2 + wave, -32, 6 + wave * 1.5);
-    ctx.lineTo(-30, 12 + wave);
-    ctx.quadraticCurveTo(-18, 10, -6, 10);
+    /* ── jetpack : sangle + deux canettes ── */
+    for (const cx of [-23, -14]) {
+      // buse
+      ctx.fillStyle = '#3f3f46';
+      ctx.beginPath();
+      ctx.moveTo(cx + 1.5, 12);
+      ctx.lineTo(cx + 6.5, 12);
+      ctx.lineTo(cx + 7.5, 15.5);
+      ctx.lineTo(cx + 0.5, 15.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      // corps de la canette
+      const cg = ctx.createLinearGradient(cx, 0, cx + 8, 0);
+      cg.addColorStop(0, '#5b6270');
+      cg.addColorStop(0.35, '#f8f9fb');
+      cg.addColorStop(0.6, '#c3c8d0');
+      cg.addColorStop(1, '#4b5260');
+      ctx.fillStyle = cg;
+      roundRect(ctx, cx, -9, 8, 22, 3);
+      ctx.fill();
+      // bande rose avec mini « E »
+      const bg = ctx.createLinearGradient(cx, 0, cx + 8, 0);
+      bg.addColorStop(0, '#b80f57');
+      bg.addColorStop(0.4, '#ff5aa2');
+      bg.addColorStop(1, '#a50d4e');
+      ctx.fillStyle = bg;
+      ctx.fillRect(cx, -2, 8, 7);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 5.5px Impact, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('E', cx + 4, 3.4);
+      // couvercle
+      ctx.fillStyle = '#d4d8de';
+      ctx.beginPath();
+      ctx.ellipse(cx + 4, -9, 3.6, 1.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, cx, -9, 8, 22, 3);
+      ctx.stroke();
+    }
+    // sangle
+    ctx.fillStyle = '#27272a';
+    roundRect(ctx, -16, 4, 10, 3, 1.5);
     ctx.fill();
 
-    // corps (blouson orange)
-    ctx.fillStyle = ORANGE;
-    ctx.strokeStyle = '#111';
-    ctx.lineWidth = 2;
-    roundRect(ctx, -9, 4, 18, 13, 5);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = PINK;
-    ctx.fillRect(-8, 3, 16, 4);
+    /* ── jambes + baskets (pédalent en l'air) ── */
+    const kick = dead ? 0 : Math.sin(this.t / 5) * 2.2 + (flapping ? -2 : 0);
+    for (const [lx, off] of [
+      [-4, kick],
+      [3, -kick],
+    ] as const) {
+      ctx.fillStyle = '#23243a';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, lx - 2.5, 14, 5, 6 + off * 0.3, 2);
+      ctx.fill();
+      ctx.stroke();
+      // basket
+      const sx = lx + off * 0.5;
+      const sy = 20 + off * 0.3;
+      ctx.fillStyle = '#fafafa';
+      ctx.beginPath();
+      ctx.moveTo(sx - 3.5, sy);
+      ctx.quadraticCurveTo(sx - 3.5, sy - 3, sx, sy - 3);
+      ctx.quadraticCurveTo(sx + 5.5, sy - 2.5, sx + 6, sy + 0.5);
+      ctx.lineTo(sx + 6, sy + 1.5);
+      ctx.lineTo(sx - 3.5, sy + 1.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = PINK;
+      ctx.fillRect(sx - 3.2, sy + 0.2, 9, 1.4);
+    }
 
-    // tête
-    ctx.fillStyle = '#ffd5b0';
+    /* ── corps : blouson orange ── */
+    const jg = ctx.createLinearGradient(-9, 2, 9, 18);
+    jg.addColorStop(0, '#ff9a62');
+    jg.addColorStop(0.55, ORANGE);
+    jg.addColorStop(1, '#d9481a');
+    ctx.fillStyle = jg;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(2, -6, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    // cheveux en pointes (dépassent derrière le chapeau)
-    ctx.fillStyle = '#18181b';
-    ctx.beginPath();
-    ctx.moveTo(-10, -6);
-    ctx.lineTo(-17, -10);
-    ctx.lineTo(-10, -11);
-    ctx.lineTo(-15, -16);
-    ctx.lineTo(-6, -14);
-    ctx.lineTo(-4, -12);
+    ctx.moveTo(-8, 4);
+    ctx.quadraticCurveTo(-10, 12, -8, 16);
+    ctx.quadraticCurveTo(1, 18, 10, 16);
+    ctx.quadraticCurveTo(12, 10, 9, 4);
     ctx.closePath();
     ctx.fill();
-    // yeux
-    if (dead) {
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 1.6;
-      for (const ex of [1, 9]) {
-        ctx.beginPath();
-        ctx.moveTo(ex - 2.5, -9);
-        ctx.lineTo(ex + 2.5, -4);
-        ctx.moveTo(ex + 2.5, -9);
-        ctx.lineTo(ex - 2.5, -4);
-        ctx.stroke();
-      }
-    } else {
-      for (const ex of [1, 9]) {
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.ellipse(ex, -6.5, 3, 3.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#111';
-        ctx.beginPath();
-        ctx.arc(ex + 1, -6, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    // grand sourire
-    ctx.fillStyle = '#7a1033';
+    ctx.stroke();
+    // fermeture éclair + bas du blouson
+    ctx.strokeStyle = 'rgba(27,13,20,0.55)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(6, dead ? 1 : 6, 12, -1);
-    ctx.quadraticCurveTo(6, 1.5, 0, 0);
-    ctx.fill();
-    // joue
-    ctx.fillStyle = 'rgba(255,42,133,0.35)';
+    ctx.moveTo(4, 6);
+    ctx.lineTo(4.5, 16.5);
+    ctx.stroke();
+    ctx.fillStyle = '#b53a12';
+    ctx.fillRect(-8, 14.5, 18, 2);
+    // reflet
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
     ctx.beginPath();
-    ctx.ellipse(12, -2, 2.5, 1.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(-3.5, 8, 2, 3.5, 0.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // tricorne noir + emblème E.
-    ctx.fillStyle = '#121214';
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-14, -14);
-    ctx.quadraticCurveTo(2, -20, 18, -14);
-    ctx.quadraticCurveTo(14, -18, 12, -26);
-    ctx.quadraticCurveTo(2, -31, -8, -26);
-    ctx.quadraticCurveTo(-10, -18, -14, -14);
+    /* ── bras : poing levé quand il décolle ── */
+    const armUp = flapping ? -1 : dead ? 0.6 : 0;
+    ctx.save();
+    ctx.translate(6, 7);
+    ctx.rotate(-0.4 + armUp * 0.9 + (dead ? 0 : Math.sin(this.t / 9) * 0.08));
+    ctx.fillStyle = '#ee5f2b';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    roundRect(ctx, -2.5, -2.5, 10, 5, 2.5);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#ffd2ad';
+    ctx.beginPath();
+    ctx.arc(9.5, 0, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    /* ── écharpe autour du cou ── */
+    const ng = ctx.createLinearGradient(0, 1, 0, 7);
+    ng.addColorStop(0, '#ff5aa2');
+    ng.addColorStop(1, '#c8125e');
+    ctx.fillStyle = ng;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    roundRect(ctx, -8, 1.5, 18, 5, 2.5);
+    ctx.fill();
+    ctx.stroke();
+
+    /* ── tête ── */
+    const hx = 2;
+    const hy = -7;
+    // cheveux arrière (pointes)
+    ctx.fillStyle = '#16161c';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-6, -2);
+    ctx.lineTo(-15, -4);
+    ctx.lineTo(-10, -8);
+    ctx.lineTo(-18, -12);
+    ctx.lineTo(-9, -13);
+    ctx.lineTo(-14, -19);
+    ctx.lineTo(-4, -16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // visage
+    const sk = ctx.createRadialGradient(hx + 3, hy - 3, 2, hx, hy, 13);
+    sk.addColorStop(0, '#ffe3c8');
+    sk.addColorStop(0.7, '#ffcfa6');
+    sk.addColorStop(1, '#efab7f');
+    ctx.fillStyle = sk;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, 12, 11.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // oreille
+    ctx.fillStyle = '#f6b98d';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(-8.5, -5, 2.6, 3.2, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // mèche avant sous le chapeau
+    ctx.fillStyle = '#16161c';
+    ctx.beginPath();
+    ctx.moveTo(-7, -13);
+    ctx.lineTo(12, -14);
+    ctx.lineTo(9, -10.5);
+    ctx.lineTo(6, -12);
+    ctx.lineTo(3, -9.5);
+    ctx.lineTo(0, -12);
+    ctx.lineTo(-4, -9);
+    ctx.closePath();
+    ctx.fill();
+
+    /* ── visage ── */
+    if (dead) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      for (const ex of [2.5, 10]) {
+        ctx.beginPath();
+        ctx.moveTo(ex - 2.3, -8.6);
+        ctx.lineTo(ex + 2.3, -4.2);
+        ctx.moveTo(ex + 2.3, -8.6);
+        ctx.lineTo(ex - 2.3, -4.2);
+        ctx.stroke();
+      }
+      // bouche « oh »
+      ctx.fillStyle = '#5c0b28';
+      ctx.beginPath();
+      ctx.ellipse(8, 0.5, 2.2, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const look = Math.max(-1, Math.min(1, vy * 0.15));
+      for (const ex of [2.5, 10]) {
+        // blanc de l'œil
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(ex, -6.5, 3.1, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // iris rose + pupille
+        const ig = ctx.createRadialGradient(ex + 1, -6 + look, 0.3, ex + 1, -6 + look, 2.5);
+        ig.addColorStop(0, '#ff7ab8');
+        ig.addColorStop(1, '#a3104d');
+        ctx.fillStyle = ig;
+        ctx.beginPath();
+        ctx.arc(ex + 1, -6 + look, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#120a0e';
+        ctx.beginPath();
+        ctx.arc(ex + 1.2, -6 + look, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(ex + 0.2, -7.3 + look, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // sourcils déterminés
+      ctx.strokeStyle = '#16161c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -11.2);
+      ctx.lineTo(4.5, -10.4);
+      ctx.moveTo(8, -10.4);
+      ctx.lineTo(12.5, -11.4);
+      ctx.stroke();
+      // grand sourire avec dents
+      ctx.fillStyle = '#6b0f31';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(2.5, -0.5);
+      ctx.quadraticCurveTo(8, 0, 13, -1.8);
+      ctx.quadraticCurveTo(10.5, 5, 5.5, 3.6);
+      ctx.quadraticCurveTo(3, 2.5, 2.5, -0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(3.2, -0.3);
+      ctx.quadraticCurveTo(8, 0.2, 12.4, -1.4);
+      ctx.lineTo(12, 0.2);
+      ctx.quadraticCurveTo(8, 1.6, 3.6, 0.9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ff6aa6';
+      ctx.beginPath();
+      ctx.ellipse(8.2, 3, 2.2, 1, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // joues
+    ctx.fillStyle = 'rgba(255,42,133,0.28)';
+    for (const cx of [-1.5, 13]) {
+      ctx.beginPath();
+      ctx.ellipse(cx, -1.5, 2.4, 1.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* ── tricorne : calotte + bord relevé à trois cornes ── */
+    const cg2 = ctx.createLinearGradient(0, -31, 0, -16);
+    cg2.addColorStop(0, '#3a3a44');
+    cg2.addColorStop(1, '#101014');
+    ctx.fillStyle = cg2;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-9, -17);
+    ctx.bezierCurveTo(-10, -27, -3, -31, 3, -31);
+    ctx.bezierCurveTo(10, -31, 14, -26, 13, -17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // bord avant relevé (corne gauche, creux au centre, corne droite)
+    const hg = ctx.createLinearGradient(0, -28, 0, -12);
+    hg.addColorStop(0, '#2b2b33');
+    hg.addColorStop(1, '#09090b');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(-16, -12.5);
+    ctx.quadraticCurveTo(-18, -20, -14, -27);
+    ctx.quadraticCurveTo(-8, -20, 3, -20.5);
+    ctx.quadraticCurveTo(14, -20, 20, -26);
+    ctx.quadraticCurveTo(22.5, -18, 20, -12);
+    ctx.quadraticCurveTo(3, -17.5, -16, -12.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // reflet de la calotte
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-3, -28.5);
+    ctx.quadraticCurveTo(3, -30.5, 8, -28);
+    ctx.stroke();
+    // galon néon le long du bord relevé
     ctx.save();
     ctx.shadowColor = PINK;
-    ctx.shadowBlur = 8;
+    ctx.shadowBlur = 7;
     ctx.strokeStyle = PINK;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(-13, -15);
-    ctx.quadraticCurveTo(2, -20.5, 17, -15);
+    ctx.moveTo(-14.6, -25.6);
+    ctx.quadraticCurveTo(-8, -19, 3, -19.4);
+    ctx.quadraticCurveTo(14, -19, 19.4, -24.6);
     ctx.stroke();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 9px Impact, sans-serif';
+    ctx.restore();
+    // insigne « E. » doré
+    const bx = 3;
+    const by = -25;
+    const gg = ctx.createRadialGradient(bx - 1, by - 1, 0.5, bx, by, 4);
+    gg.addColorStop(0, '#fff3b0');
+    gg.addColorStop(1, '#d89412');
+    ctx.fillStyle = gg;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.font = 'bold 5.2px Impact, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('E', 1, -18.5);
+    ctx.fillText('E', bx - 0.5, by + 1.9);
     ctx.fillStyle = PINK;
     ctx.beginPath();
-    ctx.arc(5.5, -20, 1.6, 0, Math.PI * 2);
+    ctx.arc(bx + 1.6, by + 1.3, 0.7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
 
     ctx.restore();
   }
