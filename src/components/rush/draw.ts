@@ -317,7 +317,7 @@ export class Renderer {
   }
 
   /**
-   * Capitaine Onze : tricorne à insigne « E. », cheveux en pointes, écharpe rose,
+   * Capitaine Onze : bonnet de Père Noël, cheveux en pointes, écharpe rose,
    * blouson orange, baskets, jetpack de deux canettes. Dessin vectoriel ombré,
    * cadré dans le cercle de collision (≈ 17 px de rayon).
    */
@@ -666,75 +666,68 @@ export class Renderer {
       ctx.fill();
     }
 
-    /* ── tricorne : calotte + bord relevé à trois cornes ── */
-    const cg2 = ctx.createLinearGradient(0, -31, 0, -16);
-    cg2.addColorStop(0, '#3a3a44');
-    cg2.addColorStop(1, '#101014');
-    ctx.fillStyle = cg2;
+    /* ── bonnet de Père Noël : pointe qui retombe en arrière, pompon, bordure blanche ── */
+    const sway = dead ? 0 : Math.sin(this.t / 10) * 1.2;
+    const tipX = -11 + sway;
+    const tipY = -22 + sway * 0.4;
+    const rg = ctx.createLinearGradient(-6, -28, 8, -14);
+    rg.addColorStop(0, '#ff4d4d');
+    rg.addColorStop(0.6, '#d9142b');
+    rg.addColorStop(1, '#9e0c1f');
+    ctx.fillStyle = rg;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(-9, -17);
-    ctx.bezierCurveTo(-10, -27, -3, -31, 3, -31);
-    ctx.bezierCurveTo(10, -31, 14, -26, 13, -17);
+    ctx.moveTo(-8, -15);
+    ctx.bezierCurveTo(-7, -23, -1, -27.5, 5, -26);
+    ctx.bezierCurveTo(1, -26, -6, -25, tipX, tipY);
+    ctx.lineTo(tipX + 2.5, tipY + 2.5);
+    ctx.bezierCurveTo(-4, -22.5, 3, -24, 7, -22);
+    ctx.bezierCurveTo(10, -20, 12, -17.5, 12.5, -15);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // bord avant relevé (corne gauche, creux au centre, corne droite)
-    const hg = ctx.createLinearGradient(0, -28, 0, -12);
-    hg.addColorStop(0, '#2b2b33');
-    hg.addColorStop(1, '#09090b');
-    ctx.fillStyle = hg;
+    // pli / reflet
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(-16, -12.5);
-    ctx.quadraticCurveTo(-18, -20, -14, -27);
-    ctx.quadraticCurveTo(-8, -20, 3, -20.5);
-    ctx.quadraticCurveTo(14, -20, 20, -26);
-    ctx.quadraticCurveTo(22.5, -18, 20, -12);
-    ctx.quadraticCurveTo(3, -17.5, -16, -12.5);
+    ctx.moveTo(-3, -21);
+    ctx.quadraticCurveTo(1, -24.5, 5, -24.5);
+    ctx.stroke();
+    // bordure en fourrure
+    const fg2 = ctx.createLinearGradient(0, -19, 0, -12);
+    fg2.addColorStop(0, '#ffffff');
+    fg2.addColorStop(1, '#dfe3ea');
+    ctx.fillStyle = fg2;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-10, -17);
+    ctx.quadraticCurveTo(2, -20.5, 14, -17.2);
+    ctx.quadraticCurveTo(15.5, -14.5, 14, -12.2);
+    ctx.quadraticCurveTo(2, -15.6, -10, -12);
+    ctx.quadraticCurveTo(-11.5, -14.5, -10, -17);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // reflet de la calotte
-    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    // petites touffes de fourrure
+    ctx.fillStyle = 'rgba(190,198,210,0.7)';
+    for (const fx of [-6, -1, 4, 9]) {
+      ctx.beginPath();
+      ctx.arc(fx, -14.8, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // pompon
+    const pg = ctx.createRadialGradient(tipX - 0.8, tipY - 0.8, 0.4, tipX, tipY, 3.6);
+    pg.addColorStop(0, '#ffffff');
+    pg.addColorStop(1, '#d6dbe3');
+    ctx.fillStyle = pg;
+    ctx.strokeStyle = INK;
     ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.moveTo(-3, -28.5);
-    ctx.quadraticCurveTo(3, -30.5, 8, -28);
-    ctx.stroke();
-    // galon néon le long du bord relevé
-    ctx.save();
-    ctx.shadowColor = PINK;
-    ctx.shadowBlur = 7;
-    ctx.strokeStyle = PINK;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-14.6, -25.6);
-    ctx.quadraticCurveTo(-8, -19, 3, -19.4);
-    ctx.quadraticCurveTo(14, -19, 19.4, -24.6);
-    ctx.stroke();
-    ctx.restore();
-    // insigne « E. » doré
-    const bx = 3;
-    const by = -25;
-    const gg = ctx.createRadialGradient(bx - 1, by - 1, 0.5, bx, by, 4);
-    gg.addColorStop(0, '#fff3b0');
-    gg.addColorStop(1, '#d89412');
-    ctx.fillStyle = gg;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+    ctx.arc(tipX, tipY + 0.5, 3.4, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = INK;
-    ctx.font = 'bold 5.2px Impact, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('E', bx - 0.5, by + 1.9);
-    ctx.fillStyle = PINK;
-    ctx.beginPath();
-    ctx.arc(bx + 1.6, by + 1.3, 0.7, 0, Math.PI * 2);
-    ctx.fill();
 
     ctx.restore();
   }
