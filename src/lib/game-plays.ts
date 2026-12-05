@@ -18,6 +18,8 @@ export interface GamePlay {
   amount_cents: number;
   played_at: string;
   expires_at: string;
+  email?: string | null; // adresse saisie pour jouer
+  email_key?: string | null; // adresse normalisée (unicité)
   ip: string | null;
   user_agent: string | null;
   city: string | null;
@@ -118,6 +120,28 @@ export async function findRecentPlay(
   );
 }
 
+/** Partie déjà jouée avec cette adresse e-mail (clé normalisée) depuis `sinceMs` */
+export async function findPlayByEmail(key: string, sinceMs: number): Promise<GamePlay | null> {
+  const since = new Date(Date.now() - sinceMs).toISOString();
+  const db = client();
+  if (db) {
+    try {
+      const { data, error } = await db
+        .from('game_plays')
+        .select('*')
+        .eq('email_key', key)
+        .gte('played_at', since)
+        .order('played_at', { ascending: false })
+        .limit(1);
+      if (!error) return (data?.[0] as GamePlay) ?? null;
+      console.error('[GamePlays] Email lookup error:', error.message);
+    } catch (err) {
+      console.error('[GamePlays] Email lookup exception:', err);
+    }
+  }
+  return memoryPlays.find((p) => p.email_key === key && p.played_at >= since) ?? null;
+}
+
 /** Relie une partie à la commande passée ensuite depuis le même navigateur (cookie du jeu). */
 export async function linkPlayToOrder(code: string, orderCode: string): Promise<void> {
   const now = new Date().toISOString();
@@ -185,5 +209,6 @@ export interface GamePlayRow extends GamePlay {
   usedOrder: Omit<OrderLite, 'notes'> | null;
   linkedOrder: Omit<OrderLite, 'notes'> | null;
   sameIpCount: number;
+  sameEmailCount: number;
   sameCustomerCount: number;
 }

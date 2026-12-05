@@ -59,7 +59,9 @@ export const siteConfig = {
 
   /* Jeu "Ticket à gratter" (page /jeu) */
   game: {
-    winChance: 0.5, // vraie probabilité de gagner le gros lot (annoncée « au moins 1 chance sur 3 »)
+    // Session du jeu : l'incrémenter remet le jeu à zéro (nouveaux cookies, anciens bons refusés)
+    round: 2,
+    winChance: 0.2, // vraie probabilité de gagner le gros lot (1 chance sur 5)
     winCents: 300, // bon gagnant : -3 € sur une livraison
     consolationCents: 150, // bon perdant : -1,50 €
     validityHours: 48, // durée de validité des deux bons

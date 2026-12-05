@@ -10,6 +10,7 @@ import { isAlcoholItem } from '@/lib/alcohol';
 import { computeDeliveryQuote } from '@/lib/delivery-fee';
 import { validateVoucher, promoTag, parseVoucher } from '@/lib/game';
 import { linkPlayToOrder } from '@/lib/game-plays';
+import { GAME_COOKIE } from '@/lib/game-keys';
 import { createCancelToken } from '@/lib/order-token';
 
 // Simple IP rate limit cache: IP -> timestamp[]
@@ -331,7 +332,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Jeu : relie la partie jouée depuis ce navigateur à cette commande (panel admin)
-    const gameCookie = req.cookies.get('eleven_game')?.value?.split('|')[0];
+    const gameCookie = req.cookies.get(GAME_COOKIE)?.value?.split('|')[0];
     const playedVoucher = gameCookie ? parseVoucher(gameCookie) : null;
     if (playedVoucher) await linkPlayToOrder(playedVoucher.code, publicCode);
 

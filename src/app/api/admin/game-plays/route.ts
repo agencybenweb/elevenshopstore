@@ -56,11 +56,13 @@ export async function GET(req: NextRequest) {
         usedOrder: used ? strip(used) : null,
         linkedOrder: linked ? strip(linked) : null,
         sameIpCount: 0,
+        sameEmailCount: 0,
         sameCustomerCount: 0,
       };
     });
 
-    // Bons utilisés sans partie enregistrée (joués avant la mise en place de l'historique)
+    // Bons utilisés sans partie enregistrée (joués avant la mise en place de l'historique).
+    // parseVoucher ne reconnaît que les bons de la session en cours : la remise à zéro les masque.
     const known = new Set(plays.map((p) => p.code));
     for (const [code, o] of usedBy) {
       if (known.has(code)) continue;
@@ -84,21 +86,25 @@ export async function GET(req: NextRequest) {
         usedOrder: strip(o),
         linkedOrder: null,
         sameIpCount: 0,
+        sameEmailCount: 0,
         sameCustomerCount: 0,
       });
     }
 
     // Détection d'abus : plusieurs parties depuis la même IP / pour le même client (téléphone)
     const ipCounts = new Map<string, number>();
+    const emailCounts = new Map<string, number>();
     const custCounts = new Map<string, number>();
     const custOf = (r: GamePlayRow) => phoneKey((r.usedOrder || r.linkedOrder)?.client_phone);
     for (const r of rows) {
       if (r.ip) ipCounts.set(r.ip, (ipCounts.get(r.ip) || 0) + 1);
+      if (r.email_key) emailCounts.set(r.email_key, (emailCounts.get(r.email_key) || 0) + 1);
       const c = custOf(r);
       if (c) custCounts.set(c, (custCounts.get(c) || 0) + 1);
     }
     for (const r of rows) {
       r.sameIpCount = r.ip ? ipCounts.get(r.ip) || 0 : 0;
+      r.sameEmailCount = r.email_key ? emailCounts.get(r.email_key) || 0 : 0;
       const c = custOf(r);
       r.sameCustomerCount = c ? custCounts.get(c) || 0 : 0;
     }

@@ -85,7 +85,8 @@ export default function GamePlaysPanel({
       consolations: rows.filter((r) => r.kind === 'consolation').length,
       used: usedRows.length,
       discount: usedRows.reduce((s, r) => s + r.amount_cents, 0),
-      suspicious: rows.filter((r) => r.sameIpCount > 1 || r.sameCustomerCount > 1).length,
+      suspicious: rows.filter((r) => r.sameIpCount > 1 || r.sameEmailCount > 1 || r.sameCustomerCount > 1)
+        .length,
     };
   }, [rows]);
 
@@ -97,7 +98,7 @@ export default function GamePlaysPanel({
       if (used === 'unused' && isUsed(r)) return false;
       if (!q) return true;
       const o = r.usedOrder || r.linkedOrder;
-      return [r.code, r.ip, r.city, o?.client_name, o?.client_phone, o?.address, o?.public_code]
+      return [r.code, r.email, r.ip, r.city, o?.client_name, o?.client_phone, o?.address, o?.public_code]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q));
     });
@@ -164,7 +165,7 @@ export default function GamePlaysPanel({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Code, IP, ville, nom, téléphone…"
+            placeholder="Code, e-mail, IP, ville, nom, téléphone…"
             className="w-full rounded-xl border border-white/10 bg-surface-elevated py-2 pl-9 pr-3 text-xs text-white placeholder:text-text-muted focus:border-primary/50 focus:outline-none"
           />
         </div>
@@ -181,11 +182,12 @@ export default function GamePlaysPanel({
 
       {/* Tableau */}
       <div className="overflow-x-auto rounded-2xl border border-white/10 bg-surface-elevated">
-        <table className="w-full min-w-[900px] text-left text-xs">
+        <table className="w-full min-w-[1050px] text-left text-xs">
           <thead className="border-b border-white/10 text-[11px] uppercase tracking-wider text-text-muted">
             <tr>
               <th className="px-4 py-3">Heure (Paris)</th>
               <th className="px-4 py-3">Bon</th>
+              <th className="px-4 py-3">E-mail</th>
               <th className="px-4 py-3">Connexion</th>
               <th className="px-4 py-3">Client identifié</th>
               <th className="px-4 py-3">Bon utilisé ?</th>
@@ -215,6 +217,22 @@ export default function GamePlaysPanel({
                     <span className="block text-[10px] text-text-muted">
                       {expired ? 'expiré' : 'valable'} jusqu&apos;au {parisTime(r.expires_at)}
                     </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    {r.email ? (
+                      <>
+                        <a href={`mailto:${r.email}`} className="break-all text-[11px] text-white hover:text-primary">
+                          {r.email}
+                        </a>
+                        {r.sameEmailCount > 1 && (
+                          <span className="ml-1.5 rounded-full bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
+                            e-mail ×{r.sameEmailCount}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-text-muted">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     {r.ip ? (
@@ -295,7 +313,7 @@ export default function GamePlaysPanel({
             })}
             {!filtered.length && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-text-muted">
+                <td colSpan={6} className="px-4 py-10 text-center text-text-muted">
                   {loading ? 'Chargement…' : 'Aucune partie pour ces filtres.'}
                 </td>
               </tr>

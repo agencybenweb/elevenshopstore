@@ -1,5 +1,6 @@
 'use client';
 
+import { GAME_VOUCHER_KEY } from '@/lib/game-keys';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -166,7 +167,7 @@ export default function CheckoutView() {
     try {
       initial = new URLSearchParams(window.location.search).get('promo') || '';
       if (!initial) {
-        const saved = JSON.parse(localStorage.getItem('eleven_game_voucher') || 'null');
+        const saved = JSON.parse(localStorage.getItem(GAME_VOUCHER_KEY) || 'null');
         if (saved?.code && new Date(saved.expiresAt).getTime() > Date.now()) initial = saved.code;
       }
     } catch {
@@ -273,7 +274,7 @@ export default function CheckoutView() {
 
       if (promo) {
         try {
-          localStorage.removeItem('eleven_game_voucher');
+          localStorage.removeItem(GAME_VOUCHER_KEY);
         } catch {
           // ignore
         }

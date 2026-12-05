@@ -44,8 +44,13 @@ function getSecret(): string {
   );
 }
 
-function mac24(payload: bigint): bigint {
-  const digest = createHmac('sha256', getSecret()).update(`game:${payload.toString(16)}`).digest();
+// Chaque session du jeu signe avec son propre espace de noms : les bons d'une session
+// précédente ne passent plus la vérification (session 1 = "game:", ensuite "game<n>:").
+const CURRENT_ROUND: number = siteConfig.game.round;
+const ns = (round: number) => (round <= 1 ? 'game:' : `game${round}:`);
+
+function mac24(payload: bigint, round = CURRENT_ROUND): bigint {
+  const digest = createHmac('sha256', getSecret()).update(`${ns(round)}${payload.toString(16)}`).digest();
   return BigInt(digest.readUIntBE(0, 3)); // 24 bits
 }
 
@@ -96,7 +101,7 @@ export function createVoucher(kind: VoucherKind, now = Date.now()): Voucher {
 }
 
 /** Décode et vérifie la signature d'un code. Ne vérifie ni l'expiration ni l'usage. */
-export function parseVoucher(input: string): Voucher | null {
+export function parseVoucher(input: string, round = CURRENT_ROUND): Voucher | null {
   const raw = input.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^JEU/, '');
   if (raw.length !== CODE_CHARS) return null;
   const full = decode(raw);
@@ -104,7 +109,7 @@ export function parseVoucher(input: string): Voucher | null {
   const payload = full >> BigInt(24);
   const sig = full & BigInt(0xffffff);
   if (payload >> BigInt(36) !== BigInt(0)) return null;
-  if (mac24(payload) !== sig) return null;
+  if (mac24(payload, round) !== sig) return null;
 
   const kind: VoucherKind = (payload >> BigInt(35)) & BigInt(1) ? 'win' : 'consolation';
   const expUnits = Number((payload >> BigInt(15)) & BigInt(0xfffff));
@@ -160,7 +165,14 @@ export type VoucherCheck =
 /** Vérification complète avant d'appliquer un bon à une commande */
 export async function validateVoucher(input: string): Promise<VoucherCheck> {
   const voucher = parseVoucher(input);
-  if (!voucher) return { ok: false, error: 'Code promo invalide.' };
+  if (!voucher) {
+    for (let r = CURRENT_ROUND - 1; r >= 1; r--) {
+      if (parseVoucher(input, r)) {
+        return { ok: false, error: "Ce bon vient d'une ancienne session du jeu et n'est plus valable." };
+      }
+    }
+    return { ok: false, error: 'Code promo invalide.' };
+  }
   if (Date.now() > new Date(voucher.expiresAt).getTime()) {
     return { ok: false, error: `Ce bon a expiré (valable ${validityHours} h).` };
   }
