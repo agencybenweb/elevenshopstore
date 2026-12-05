@@ -35,7 +35,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Accès non autorisé' }, { status: 401 });
   }
   try {
-    const [{ plays, storage, error }, orders] = await Promise.all([listPlays(), loadOrders()]);
+    const [listed, orders] = await Promise.all([listPlays(), loadOrders()]);
+    const { storage, error } = listed;
+    // Seules les parties de la session en cours (les anciennes peuvent rester en mémoire serveur)
+    const plays = listed.plays.filter((p) => parseVoucher(p.code));
 
     // Bon utilisé → commande (on garde la commande non annulée si plusieurs)
     const usedBy = new Map<string, OrderLite>();
