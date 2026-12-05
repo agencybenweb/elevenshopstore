@@ -35,6 +35,13 @@ export default function ConfidentialitePage() {
               <li>Votre adresse physique, code postal et compléments (bâtiment, interphone, étage).</li>
               <li>Le détail de votre panier et le mode de paiement choisi.</li>
             </ul>
+            <p className="mt-3">
+              Si vous participez au jeu « Ticket à gratter », nous enregistrons votre bon de réduction, la date et l&apos;heure
+              de la partie, votre adresse IP, le type de navigateur et une localisation approximative (ville) déduite de
+              l&apos;IP, ainsi que la commande éventuellement passée ensuite depuis le même navigateur. Ces données servent
+              uniquement à appliquer le règlement du jeu (une partie par personne et par semaine) et à lutter contre la
+              fraude ; elles sont conservées au maximum 12 mois.
+            </p>
           </section>
 
           <section>

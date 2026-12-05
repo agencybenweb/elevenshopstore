@@ -1,28 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { drawVoucher, parseVoucher, gameWindow } from '@/lib/game';
 import { siteConfig } from '@/config/site';
+import { findRecentPlay, recordPlay, requestFingerprint } from '@/lib/game-plays';
 
 /**
  * Jeu "Ticket à gratter" — une partie par semaine.
- * La partie est mémorisée dans un cookie httpOnly (code + date), complété par une
- * limite par adresse IP pour freiner ceux qui vident leurs cookies.
+ * La partie est mémorisée dans un cookie httpOnly (code + date), complétée par une
+ * limite par connexion + navigateur (IP + user-agent, table game_plays) pour freiner
+ * ceux qui vident leurs cookies. Chaque partie est enregistrée pour le panel admin.
  */
 const COOKIE = 'eleven_game';
 const COOLDOWN_MS = siteConfig.game.cooldownDays * 24 * 3_600_000;
-
-declare global {
-  // eslint-disable-next-line no-var
-  var __ELEVEN_GAME_IPS__: Map<string, number> | undefined;
-}
-const ipPlays: Map<string, number> = (global.__ELEVEN_GAME_IPS__ ??= new Map());
-
-function clientIp(req: NextRequest): string {
-  return (
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip') ||
-    '127.0.0.1'
-  );
-}
 
 function readPlayed(req: NextRequest) {
   const raw = req.cookies.get(COOKIE)?.value;
@@ -79,13 +67,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const ip = clientIp(req);
-  const lastIpPlay = ipPlays.get(ip);
-  if (lastIpPlay && Date.now() - lastIpPlay < COOLDOWN_MS) {
+  const fp = requestFingerprint(req.headers);
+  const recent = await findRecentPlay(fp.ip, fp.user_agent, COOLDOWN_MS);
+  if (recent) {
+    const lastAt = new Date(recent.played_at).getTime();
     return NextResponse.json(
       {
-        error: 'Une partie a déjà été jouée depuis cette connexion cette semaine.',
-        nextPlayAt: nextPlayAt(lastIpPlay),
+        error: 'Une partie a déjà été jouée depuis cet appareil cette semaine.',
+        nextPlayAt: nextPlayAt(lastAt),
       },
       { status: 429 }
     );
@@ -93,8 +82,14 @@ export async function POST(req: NextRequest) {
 
   const voucher = drawVoucher();
   const now = Date.now();
-  ipPlays.set(ip, now);
-  if (ipPlays.size > 5000) ipPlays.clear();
+  await recordPlay({
+    code: voucher.code,
+    kind: voucher.kind,
+    amount_cents: voucher.amountCents,
+    played_at: new Date(now).toISOString(),
+    expires_at: voucher.expiresAt,
+    ...fp,
+  });
 
   const res = NextResponse.json({ canPlay: false, voucher, nextPlayAt: nextPlayAt(now) });
   res.cookies.set(COOKIE, `${voucher.code}|${now}`, {

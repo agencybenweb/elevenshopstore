@@ -7,6 +7,7 @@ import { updateGlobalSettings } from '@/stores/settings';
 import Link from 'next/link';
 import { DEMO_CATEGORIES } from '@/lib/demo-data';
 import { getOrderPromo, cleanOrderNotes } from '@/lib/order-notes';
+import GamePlaysPanel from '@/components/admin/GamePlaysPanel';
 import {
   Package,
   ShoppingBag,
@@ -46,6 +47,7 @@ import {
   Upload,
   Camera,
   Loader2,
+  Ticket,
 } from 'lucide-react';
 
 /* ── Web Audio Chime Synthesizer ─────────── */
@@ -206,7 +208,7 @@ export default function AdminPanel() {
   const [showPassword, setShowPassword] = useState<boolean>(false);
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'settings' | 'stats'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'settings' | 'stats' | 'game'>('orders');
 
   // Realtime Orders
   const [orders, setOrders] = useState<Order[]>([]);
@@ -945,6 +947,18 @@ export default function AdminPanel() {
             <BarChart3 className="h-4 w-4" />
             <span>Statistiques</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('game')}
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
+              activeTab === 'game'
+                ? 'bg-primary text-black font-bold shadow-glow'
+                : 'text-white/70 hover:bg-white/5 hover:text-white'
+            }`}
+          >
+            <Ticket className="h-4 w-4" />
+            <span>Jeu (joueurs)</span>
+          </button>
         </div>
       </div>
 
@@ -1654,6 +1668,11 @@ export default function AdminPanel() {
             </button>
           </form>
         )}
+
+        {/* ══════════════════════════════════════
+            TAB 5: JEU — joueurs du ticket à gratter
+            ══════════════════════════════════════ */}
+        {activeTab === 'game' && <GamePlaysPanel getAuthHeaders={getAuthHeaders} />}
 
         {/* ══════════════════════════════════════
             TAB 4: STATISTIQUES
