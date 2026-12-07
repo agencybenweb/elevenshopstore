@@ -273,3 +273,224 @@ body:has(.admin-portal) header.site-header,
 body:has(.admin-portal) footer.site-footer {
   display: none !important;
 }
+
+/* ═════════════ Eleven Rush : habillage « borne d'arcade » ═════════════ */
+.rush-page {
+  position: relative;
+  isolation: isolate;
+}
+.rush-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(255, 42, 133, 0.3), transparent 55%),
+    radial-gradient(ellipse at 85% 35%, rgba(124, 58, 237, 0.18), transparent 50%),
+    radial-gradient(ellipse at 10% 60%, rgba(251, 191, 36, 0.08), transparent 45%),
+    linear-gradient(#05030a, #12061a 60%, #1c0820);
+}
+.rush-page::after {
+  content: '';
+  position: fixed;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 42vh;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 42, 133, 0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 42, 133, 0.4) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(320px) rotateX(62deg);
+  transform-origin: bottom;
+  -webkit-mask-image: linear-gradient(to top, #000 5%, transparent 85%);
+  mask-image: linear-gradient(to top, #000 5%, transparent 85%);
+  animation: rush-grid 1.4s linear infinite;
+}
+@keyframes rush-grid {
+  to {
+    background-position: 0 64px;
+  }
+}
+.rush-scan {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+}
+
+/* titre néon avec léger glitch */
+.rush-title {
+  position: relative;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.25), 3px 0 rgba(0, 229, 255, 0.35), -3px 0 rgba(255, 0, 80, 0.35);
+  animation: rush-glitch 6s infinite steps(1);
+}
+@keyframes rush-glitch {
+  0%, 92%, 100% { transform: none; }
+  93% { transform: translate(2px, -1px) skewX(-6deg); }
+  94% { transform: translate(-3px, 1px); }
+  95% { transform: none; }
+  97% { transform: translate(1px, 0) skewX(4deg); }
+}
+.rush-neon-pink {
+  color: #ff2a85;
+  text-shadow: 0 0 8px rgba(255, 42, 133, 0.9), 0 0 28px rgba(255, 42, 133, 0.7), 0 0 60px rgba(255, 42, 133, 0.45);
+  animation: rush-flicker 4s infinite;
+}
+.rush-neon {
+  text-shadow: 0 0 10px rgba(255, 42, 133, 0.8), 0 0 30px rgba(255, 42, 133, 0.5);
+}
+@keyframes rush-flicker {
+  0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+  20%, 24%, 55% { opacity: 0.55; }
+}
+
+/* panneaux façon HUD avec coins lumineux */
+.rush-panel {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 42, 133, 0.22);
+  background: linear-gradient(160deg, rgba(22, 10, 30, 0.85), rgba(8, 5, 12, 0.88));
+  box-shadow: inset 0 0 40px rgba(255, 42, 133, 0.06), 0 20px 50px -20px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+}
+.rush-panel::before,
+.rush-panel::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  border-color: #ff2a85;
+  filter: drop-shadow(0 0 6px rgba(255, 42, 133, 0.9));
+}
+.rush-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+  border-top-left-radius: 18px;
+}
+.rush-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+  border-bottom-right-radius: 18px;
+}
+.rush-panel-hero {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 42, 133, 0.22), transparent 60%),
+    linear-gradient(160deg, rgba(26, 10, 34, 0.9), rgba(8, 5, 12, 0.92));
+  border-color: rgba(255, 42, 133, 0.4);
+}
+.rush-panel-gold {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+.rush-panel-gold::before,
+.rush-panel-gold::after {
+  border-color: #fbbf24;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.9));
+}
+
+/* compte à rebours en blocs */
+.rush-digit {
+  display: flex;
+  min-width: 64px;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(#1a0d22, #0a060e);
+  padding: 10px 8px 8px;
+  box-shadow: inset 0 -12px 20px rgba(255, 42, 133, 0.08), 0 0 18px rgba(255, 42, 133, 0.12);
+}
+.rush-digit > span:first-child {
+  text-shadow: 0 0 12px rgba(255, 42, 133, 0.55);
+}
+
+/* lots */
+.rush-prize {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.rush-prize-gold {
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(251, 191, 36, 0.04));
+  border-color: rgba(251, 191, 36, 0.4);
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.15);
+}
+
+/* bouton « press start » : pulsation + reflet */
+.rush-start {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 30px rgba(255, 42, 133, 0.5);
+  animation: rush-pulse 1.8s ease-in-out infinite;
+}
+.rush-start::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: rush-shine 2.6s ease-in-out infinite;
+}
+@keyframes rush-pulse {
+  0%, 100% { box-shadow: 0 0 22px rgba(255, 42, 133, 0.45); }
+  50% { box-shadow: 0 0 44px rgba(255, 42, 133, 0.85); }
+}
+@keyframes rush-shine {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.rush-heart {
+  filter: drop-shadow(0 0 6px rgba(255, 42, 133, 0.9));
+  animation: rush-beat 1.2s ease-in-out infinite;
+}
+@keyframes rush-beat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.18); }
+  30% { transform: scale(1); }
+}
+
+/* écran de jeu : cadre de borne */
+.rush-screen {
+  border-radius: 20px;
+  padding: 6px;
+  background: linear-gradient(160deg, #ff2a85, #7c3aed 50%, #fbbf24);
+  box-shadow: 0 0 40px rgba(255, 42, 133, 0.45), 0 30px 60px -20px rgba(0, 0, 0, 0.9);
+}
+
+/* classement : podium */
+.rush-row-1 {
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.25), rgba(251, 191, 36, 0.04)) !important;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.18);
+}
+.rush-row-2 {
+  background: linear-gradient(90deg, rgba(212, 212, 216, 0.18), rgba(212, 212, 216, 0.03)) !important;
+}
+.rush-row-3 {
+  background: linear-gradient(90deg, rgba(234, 88, 12, 0.2), rgba(234, 88, 12, 0.03)) !important;
+}
+
+/* écran « appuie pour entrer » de la cinématique */
+.rush-gate {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 42, 133, 0.22), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 3px),
+    #040207;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rush-page::after,
+  .rush-title,
+  .rush-neon-pink,
+  .rush-start,
+  .rush-start::after,
+  .rush-heart {
+    animation: none;
+  }
+}

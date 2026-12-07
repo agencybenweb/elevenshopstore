@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, Check, Heart, Loader2, Medal, Share2, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { Camera, Check, Clapperboard, Heart, Loader2, Medal, Share2, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { H, W, createState, speedAt, step, type State } from '@/lib/rush/engine';
 import { Renderer, Sfx } from './draw';
+import RushIntro from './RushIntro';
 
 type Me = {
   pseudo: string;
@@ -63,6 +64,16 @@ function countdown(iso: string, now: number) {
   const m = Math.floor((ms % 3_600_000) / 60_000);
   const s = Math.floor((ms % 60_000) / 1000);
   return `${d > 0 ? `${d}j ` : ''}${h}h ${String(m).padStart(2, '0')}min ${String(s).padStart(2, '0')}s`;
+}
+
+function countdownParts(iso: string, now: number) {
+  const ms = Math.max(0, new Date(iso).getTime() - now);
+  return [
+    [Math.floor(ms / 86_400_000), 'jours'],
+    [Math.floor((ms % 86_400_000) / 3_600_000), 'heures'],
+    [Math.floor((ms % 3_600_000) / 60_000), 'min'],
+    [Math.floor((ms % 60_000) / 1000), 'sec'],
+  ] as const;
 }
 
 function formatDate(iso: string) {
@@ -204,15 +215,15 @@ function TitleCanvas() {
     const r = new Renderer();
     let raf = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    c.width = 220 * dpr;
-    c.height = 140 * dpr;
+    c.width = 260 * dpr;
+    c.height = 170 * dpr;
     const loop = () => {
       r.t++;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, 220, 140);
+      ctx.clearRect(0, 0, 260, 170);
       ctx.save();
-      ctx.translate(110, 76 + Math.sin(r.t / 14) * 6);
-      ctx.scale(2.6, 2.6);
+      ctx.translate(130, 92 + Math.sin(r.t / 14) * 7);
+      ctx.scale(3, 3);
       if (r.t % 40 === 0) r.lastFlap = r.t;
       r.drawCaptain(ctx, 0, 0, -2, 0, false);
       ctx.restore();
@@ -221,7 +232,12 @@ function TitleCanvas() {
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, []);
-  return <canvas ref={ref} style={{ width: 220, height: 140 }} className="mx-auto block" aria-hidden />;
+  return (
+    <div className="relative mx-auto w-fit">
+      <div className="absolute inset-x-8 bottom-1 h-6 rounded-[50%] bg-primary/40 blur-xl" aria-hidden />
+      <canvas ref={ref} style={{ width: 260, height: 170 }} className="relative block" aria-hidden />
+    </div>
+  );
 }
 
 /* ═════════════ Compression de la capture Snap ═════════════ */
@@ -271,6 +287,25 @@ export default function RushGame() {
   const sfx = sfxRef.current;
   const gameRef = useRef<HTMLDivElement>(null);
   const now = useNow(true);
+  // cinématique : une fois par session (null = pas encore décidé, écran noir)
+  const [intro, setIntro] = useState<boolean | null>(null);
+  useEffect(() => {
+    const seen = sessionStorage.getItem('rush-intro-seen') === '1';
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = setTimeout(() => setIntro(!seen && !calm), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const closeIntro = useCallback(() => {
+    sessionStorage.setItem('rush-intro-seen', '1');
+    setIntro(false);
+    window.scrollTo({ top: 0 });
+  }, []);
+  const introLayer =
+    intro === null ? (
+      <div className="fixed inset-0 z-[9999] bg-black" aria-hidden />
+    ) : intro ? (
+      <RushIntro sfx={sfx} subtitle="5 JOURS · 1 CLASSEMENT · DES BONS D'ACHAT À GAGNER" onDone={closeIntro} />
+    ) : null;
 
   const refresh = useCallback(async () => {
     try {
@@ -401,6 +436,7 @@ export default function RushGame() {
   if (!state) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center text-text-muted">
+        {introLayer}
         {loadError ? <p>{loadError}</p> : <Loader2 className="h-6 w-6 animate-spin" />}
       </div>
     );
@@ -415,33 +451,49 @@ export default function RushGame() {
 
   return (
     <div className="space-y-6">
+      {introLayer}
       {/* ── Bandeau saison ── */}
-      <div className="rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 via-black to-orange-500/10 p-5 text-center">
+      <div className="rush-panel rush-panel-hero p-5 text-center">
         <TitleCanvas />
-        <p className="mt-2 text-sm text-text-muted">
-          {win.status === 'upcoming' && 'Le concours commence dans'}
-          {win.status === 'open' && 'Fin du concours dans'}
-          {win.status === 'ended' && 'Le concours est terminé.'}
+        <p className="mt-1 font-display text-sm tracking-[0.35em] text-primary">
+          {win.status === 'upcoming' && '◆ LE CONCOURS COMMENCE DANS ◆'}
+          {win.status === 'open' && '◆ EN DIRECT · FIN DANS ◆'}
+          {win.status === 'ended' && 'LE CONCOURS EST TERMINÉ'}
         </p>
         {win.status !== 'ended' && (
-          <p className="font-display text-3xl tracking-wide text-white md:text-4xl">
-            {now ? countdown(win.status === 'upcoming' ? win.startsAt : win.endsAt, now) : '…'}
-          </p>
+          <div className="mt-3 flex justify-center gap-2 sm:gap-3" aria-label={now ? countdown(win.status === 'upcoming' ? win.startsAt : win.endsAt, now) : undefined}>
+            {countdownParts(win.status === 'upcoming' ? win.startsAt : win.endsAt, now ?? Date.parse(win.startsAt)).map(([v, label]) => (
+              <div key={label} className="rush-digit">
+                <span className="font-display text-4xl leading-none text-white md:text-5xl">{now ? String(v).padStart(2, '0') : '--'}</span>
+                <span className="mt-1 text-[10px] uppercase tracking-widest text-white/50">{label}</span>
+              </div>
+            ))}
+          </div>
         )}
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <div className="mt-5 grid gap-2 sm:grid-cols-2">
           {state.prizes.map((p, i) => (
-            <div key={p} className="flex items-center justify-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm text-white">
-              <Medal className={`h-4 w-4 ${i === 0 ? 'text-amber-400' : 'text-zinc-300'}`} />
-              <span className="font-semibold">{i + 1}{i === 0 ? 'er' : 'e'}</span> {p}
+            <div
+              key={p}
+              className={`rush-prize flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm text-white ${i === 0 ? 'rush-prize-gold' : ''}`}
+            >
+              <Medal className={`h-5 w-5 ${i === 0 ? 'text-amber-400' : 'text-zinc-300'}`} />
+              <span className="font-display text-lg tracking-wide">{i + 1}{i === 0 ? 'ER' : 'E'}</span> {p}
             </div>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setIntro(true)}
+          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-white/50 hover:text-primary"
+        >
+          <Clapperboard className="h-3.5 w-3.5" /> Revoir la cinématique
+        </button>
       </div>
 
       {/* ── Zone joueur / jeu ── */}
       <div ref={gameRef} className="mx-auto w-full max-w-[420px]">
         {run ? (
-          <div className="relative">
+          <div className="rush-screen relative">
             <GameCanvas run={run} best={me?.best || 0} sfx={sfx} onEnd={onEnd} />
             <button
               type="button"
@@ -458,7 +510,7 @@ export default function RushGame() {
             )}
           </div>
         ) : (
-          <div className="space-y-4 rounded-2xl border border-white/10 bg-surface/60 p-5">
+          <div className="rush-panel space-y-4 p-5">
             {result && (
               <div className="rounded-xl bg-black/40 p-4 text-center">
                 {result.error ? (
@@ -468,7 +520,7 @@ export default function RushGame() {
                     <p className="text-xs uppercase tracking-widest text-text-muted">
                       {result.ranked ? 'Score enregistré' : 'Entraînement (non classé)'}
                     </p>
-                    <p className="font-display text-6xl text-white">{result.score}</p>
+                    <p className="rush-neon font-display text-7xl text-white">{result.score}</p>
                     {result.improved && <p className="font-display text-2xl text-amber-400">NOUVEAU RECORD !</p>}
                     {result.ranked && !result.ok && (
                       <p className="mt-1 text-sm text-red-400">Ce score n&apos;a pas pu être validé.</p>
@@ -500,7 +552,7 @@ export default function RushGame() {
                       {Array.from({ length: me.livesPerDay }, (_, i) => (
                         <Heart
                           key={i}
-                          className={`h-7 w-7 ${i < me.livesLeft ? 'fill-primary text-primary' : 'text-white/20'}`}
+                          className={`h-8 w-8 ${i < me.livesLeft ? 'rush-heart fill-primary text-primary' : 'text-white/20'}`}
                         />
                       ))}
                       <span className="ml-2 text-sm text-text-muted">aujourd&apos;hui</span>
@@ -517,9 +569,9 @@ export default function RushGame() {
                         type="button"
                         disabled={busy}
                         onClick={startRanked}
-                        className="w-full rounded-xl bg-primary py-4 font-display text-2xl tracking-wider text-white shadow-[0_0_30px_rgba(255,42,133,0.45)] transition hover:brightness-110 disabled:opacity-60"
+                        className="rush-start w-full rounded-xl bg-primary py-4 font-display text-3xl tracking-wider text-white transition hover:brightness-110 disabled:opacity-60"
                       >
-                        {busy ? <Loader2 className="mx-auto h-6 w-6 animate-spin" /> : 'JOUER (1 VIE)'}
+                        {busy ? <Loader2 className="mx-auto h-6 w-6 animate-spin" /> : '▶ JOUER (1 VIE)'}
                       </button>
                     ) : (
                       <p className="text-center text-sm text-text-muted">
@@ -572,7 +624,7 @@ export default function RushGame() {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full rounded-xl bg-primary py-3 font-display text-xl tracking-wider text-white disabled:opacity-60"
+                  className="rush-start w-full rounded-xl bg-primary py-3.5 font-display text-2xl tracking-wider text-white disabled:opacity-60"
                 >
                   {busy ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : formMode === 'register' ? 'PARTICIPER' : 'RETROUVER MA PARTIE'}
                 </button>
@@ -588,16 +640,19 @@ export default function RushGame() {
               onClick={startPractice}
               className="w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white hover:bg-white/5"
             >
-              S&apos;entraîner (gratuit, non classé)
+              🎮 S&apos;entraîner (gratuit, non classé)
             </button>
           </div>
         )}
       </div>
 
       {/* ── Classement ── */}
-      <section className="rounded-2xl border border-white/10 bg-surface/60 p-5">
-        <h2 className="mb-3 flex items-center gap-2 font-display text-2xl tracking-wide text-white">
-          <Trophy className="h-5 w-5 text-amber-400" /> CLASSEMENT
+      <section className="rush-panel p-5">
+        <h2 className="mb-3 flex items-center gap-2 font-display text-3xl tracking-wide text-white">
+          <Trophy className="h-6 w-6 text-amber-400" /> HIGH SCORES
+          <span className="ml-auto flex items-center gap-1.5 text-xs tracking-widest text-primary">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-primary" /> LIVE
+          </span>
         </h2>
         {leaderboard.length === 0 ? (
           <p className="text-sm text-text-muted">Aucun score pour l&apos;instant : la première place est à prendre !</p>
@@ -606,7 +661,7 @@ export default function RushGame() {
             {leaderboard.map((r) => (
               <li
                 key={r.rank}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 ${
+                className={`rush-row flex items-center gap-3 rounded-lg px-3 py-2 ${r.rank <= 3 ? `rush-row-${r.rank}` : ''} ${
                   me && r.pseudo === me.pseudo ? 'bg-primary/20 ring-1 ring-primary/50' : 'bg-white/5'
                 }`}
               >
@@ -628,7 +683,7 @@ export default function RushGame() {
 
       {/* ── Vie bonus Snap ── */}
       {me && !me.banned && win.status !== 'ended' && (
-        <section className="rounded-2xl border border-amber-400/30 bg-amber-400/5 p-5">
+        <section className="rush-panel rush-panel-gold p-5">
           <h2 className="mb-2 flex items-center gap-2 font-display text-2xl tracking-wide text-white">
             <Heart className="h-5 w-5 fill-amber-400 text-amber-400" /> VIE BONUS SNAP
           </h2>
@@ -680,7 +735,7 @@ export default function RushGame() {
       )}
 
       {/* ── Comment jouer + règlement ── */}
-      <section className="rounded-2xl border border-white/10 bg-surface/60 p-5 text-sm text-text-muted">
+      <section className="rush-panel p-5 text-sm text-text-muted">
         <h2 className="mb-2 font-display text-2xl tracking-wide text-white">COMMENT JOUER</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Tape sur l&apos;écran (ou espace) pour que Capitaine Onze donne un coup de jetpack.</li>

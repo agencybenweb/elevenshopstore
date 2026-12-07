@@ -850,4 +850,50 @@ export class Sfx {
   record() {
     [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.1, i * 0.1));
   }
+
+  /* ── Sons de la cinématique d'intro ── */
+  private noise(dur: number, from: number, to: number, vol: number, delay = 0) {
+    const ac = this.ctx();
+    if (!ac) return;
+    const t0 = ac.currentTime + delay;
+    const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const f = ac.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 1.2;
+    f.frequency.setValueAtTime(from, t0);
+    f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + dur * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f).connect(g).connect(ac.destination);
+    src.start(t0);
+    src.stop(t0 + dur + 0.02);
+  }
+  /** Nappe grave d'ambiance (début de la cinématique) */
+  ambience() {
+    this.tone(55, 2.6, 'sine', 0.18, 0, 52);
+    this.tone(82.4, 2.6, 'triangle', 0.05, 0.2);
+    this.tone(110, 2.2, 'sine', 0.04, 0.6);
+  }
+  /** Le Capitaine passe en trombe */
+  whoosh(delay = 0) {
+    this.noise(0.9, 300, 2600, 0.35, delay);
+    this.tone(160, 0.8, 'sawtooth', 0.04, delay, 520);
+  }
+  /** Impact du titre */
+  boom(delay = 0) {
+    this.tone(150, 0.7, 'sine', 0.45, delay, 38);
+    this.tone(75, 0.4, 'square', 0.08, delay, 40);
+    this.noise(0.35, 4000, 200, 0.25, delay);
+  }
+  /** Petit jingle « prêt à jouer » */
+  ready() {
+    [523, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'square', 0.05, i * 0.08));
+  }
 }
