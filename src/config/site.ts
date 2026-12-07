@@ -76,8 +76,8 @@ export const siteConfig = {
     season: 's1', // changer d'identifiant = nouvelle saison (classement remis à zéro)
     name: 'Eleven Rush',
     // Dates en UTC. Avant le début : mode entraînement seulement (scores non enregistrés)
-    startsAt: '2026-12-08T14:04:00Z', // mardi 8 déc. 15:04 (Paris)
-    endsAt: '2026-12-13T14:04:00Z', // dimanche 13 déc. 15:04 (Paris), 5 jours
+    startsAt: '2026-12-07T23:00:00Z', // mardi 8 déc. 00:00 (Paris)
+    endsAt: '2026-12-12T23:00:00Z', // dimanche 13 déc. 00:00 (Paris) : 5 jours pleins, du 8 au 12
     livesPerDay: 2, // vies par jour (heure de Paris)
     bonusLivesPerDay: 1, // vie en plus chaque jour après une preuve Snap validée
     prizes: ['20 € à dépenser en magasin', '10 € à dépenser en magasin'], // 1er, 2e
