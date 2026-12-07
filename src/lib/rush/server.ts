@@ -4,7 +4,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 import type { NextRequest, NextResponse } from 'next/server';
 import { siteConfig } from '@/config/site';
-import { countRunsOnDay, getPlayer, leaderboard, rankOf, type RushPlayer } from './store';
+import { countRunsOnDay, getPlayer, leaderboard, rankOf, type Board, type RushPlayer } from './store';
 
 export const RUSH = siteConfig.rush;
 export const RUSH_COOKIE = `eleven_rush_${RUSH.season}`;
@@ -19,6 +19,9 @@ export function seasonWindow(now = Date.now()) {
     status: now < start ? ('upcoming' as const) : now >= end ? ('ended' as const) : ('open' as const),
   };
 }
+
+/** Valeur de « day » des parties d'entraînement (ne consomment aucune vie) */
+export const PRACTICE_DAY = 'practice';
 
 /** Jour en cours à Paris (les vies se rechargent à minuit, heure de Paris) */
 export function parisDay(date = new Date()): string {
@@ -101,31 +104,39 @@ export function checkPseudo(input: unknown): { ok: true; pseudo: string; key: st
 }
 
 /* ── État renvoyé au navigateur ── */
-let boardCache: { at: number; rows: Awaited<ReturnType<typeof leaderboard>> } | null = null;
+type BoardRows = Awaited<ReturnType<typeof leaderboard>>;
+const boardCache: Partial<Record<Board, { at: number; rows: BoardRows }>> = {};
 
-export async function cachedLeaderboard() {
-  if (boardCache && Date.now() - boardCache.at < 10_000) return boardCache.rows;
-  const rows = await leaderboard(RUSH.season, 10);
-  boardCache = { at: Date.now(), rows };
+export async function cachedLeaderboard(board: Board = 'contest') {
+  const hit = boardCache[board];
+  if (hit && Date.now() - hit.at < 10_000) return hit.rows;
+  const rows = await leaderboard(RUSH.season, 10, board);
+  boardCache[board] = { at: Date.now(), rows };
   return rows;
 }
-export function invalidateLeaderboard() {
-  boardCache = null;
+export function invalidateLeaderboard(board: Board = 'contest') {
+  delete boardCache[board];
 }
 
 export async function publicState(p: RushPlayer | null) {
-  const [board, me] = await Promise.all([
-    cachedLeaderboard(),
+  const [board, practiceBoard, me] = await Promise.all([
+    cachedLeaderboard('contest'),
+    cachedLeaderboard('practice'),
     p
       ? (async () => {
-          const [lives, rank] = await Promise.all([
+          const [lives, rank, practiceRank] = await Promise.all([
             livesLeft(p),
             p.best_score > 0 && p.best_at ? rankOf(RUSH.season, p.best_score, p.best_at) : Promise.resolve(null),
+            p.practice_best > 0 && p.practice_at
+              ? rankOf(RUSH.season, p.practice_best, p.practice_at, 'practice')
+              : Promise.resolve(null),
           ]);
           return {
             pseudo: p.pseudo,
             best: p.best_score,
             rank,
+            practiceBest: p.practice_best || 0,
+            practiceRank,
             livesLeft: p.banned ? 0 : lives,
             livesPerDay: livesPerDay(p),
             proofStatus: p.proof_status,
@@ -139,7 +150,8 @@ export async function publicState(p: RushPlayer | null) {
     name: RUSH.name,
     prizes: RUSH.prizes,
     livesPerDayBase: RUSH.livesPerDay,
-    leaderboard: board.map((r, i) => ({ rank: i + 1, pseudo: r.pseudo, score: r.best_score })),
+    leaderboard: board.map((r, i) => ({ rank: i + 1, pseudo: r.pseudo, score: r.score })),
+    practiceLeaderboard: practiceBoard.map((r, i) => ({ rank: i + 1, pseudo: r.pseudo, score: r.score })),
     me,
   };
 }

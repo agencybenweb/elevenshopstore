@@ -17,6 +17,8 @@ export interface RushPlayer {
   best_score: number;
   best_at: string | null;
   runs_count: number;
+  practice_best: number; // record en entraînement (classement d'attente, sans lot)
+  practice_at: string | null;
   banned: boolean;
   ip: string | null;
   user_agent: string | null;
@@ -128,37 +130,55 @@ export async function listPlayers(season: string): Promise<RushPlayer[]> {
     .sort((a, b) => b.best_score - a.best_score || (a.best_at || '').localeCompare(b.best_at || ''));
 }
 
+/** Classement concours (« contest ») ou entraînement (« practice ») */
+export type Board = 'contest' | 'practice';
+const COLS = {
+  contest: { score: 'best_score', at: 'best_at' },
+  practice: { score: 'practice_best', at: 'practice_at' },
+} as const;
+
 /** Classement : meilleurs scores (> 0), joueurs non exclus */
-export async function leaderboard(season: string, limit: number) {
+export async function leaderboard(season: string, limit: number, board: Board = 'contest') {
+  const { score, at } = COLS[board];
   const c = db();
-  let rows: Pick<RushPlayer, 'id' | 'pseudo' | 'best_score' | 'best_at'>[];
+  let rows: { id: string; pseudo: string; score: number; at: string | null }[];
   if (c) {
     const { data, error } = await c
       .from('rush_players')
-      .select('id, pseudo, best_score, best_at')
+      .select(`id, pseudo, ${score}, ${at}`)
       .eq('season', season)
       .eq('banned', false)
-      .gt('best_score', 0)
-      .order('best_score', { ascending: false })
-      .order('best_at', { ascending: true })
+      .gt(score, 0)
+      .order(score, { ascending: false })
+      .order(at, { ascending: true })
       .limit(limit);
     if (error) fail('leaderboard', error.message);
-    rows = data || [];
+    rows = ((data || []) as unknown as Record<string, unknown>[]).map((r) => ({
+      id: r.id as string,
+      pseudo: r.pseudo as string,
+      score: r[score] as number,
+      at: (r[at] as string | null) ?? null,
+    }));
   } else {
-    rows = (await listPlayers(season)).filter((p) => !p.banned && p.best_score > 0).slice(0, limit);
+    rows = mem.rush_players
+      .filter((p) => p.season === season && !p.banned && p[score] > 0)
+      .sort((a, b) => b[score] - a[score] || (a[at] || '').localeCompare(b[at] || ''))
+      .slice(0, limit)
+      .map((p) => ({ id: p.id, pseudo: p.pseudo, score: p[score], at: p[at] }));
   }
   return rows;
 }
 
 /** Rang d'un score (1 = premier) */
-export async function rankOf(season: string, score: number, at: string): Promise<number> {
+export async function rankOf(season: string, value: number, when: string, board: Board = 'contest'): Promise<number> {
+  const { score, at } = COLS[board];
   const c = db();
   if (c) {
     const [{ count: higher, error: e1 }, { count: tieBefore, error: e2 }] = await Promise.all([
       c.from('rush_players').select('id', { count: 'exact', head: true })
-        .eq('season', season).eq('banned', false).gt('best_score', score),
+        .eq('season', season).eq('banned', false).gt(score, value),
       c.from('rush_players').select('id', { count: 'exact', head: true })
-        .eq('season', season).eq('banned', false).eq('best_score', score).lt('best_at', at),
+        .eq('season', season).eq('banned', false).eq(score, value).lt(at, when),
     ]);
     if (e1 || e2) fail('rank', (e1 || e2)!.message);
     return (higher || 0) + (tieBefore || 0) + 1;
@@ -168,7 +188,7 @@ export async function rankOf(season: string, score: number, at: string): Promise
       (p) =>
         p.season === season &&
         !p.banned &&
-        (p.best_score > score || (p.best_score === score && (p.best_at || '') < at))
+        (p[score] > value || (p[score] === value && (p[at] || '') < when))
     ).length + 1
   );
 }

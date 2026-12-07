@@ -46,6 +46,8 @@ export async function POST(req: NextRequest) {
       best_score: 0,
       best_at: null,
       runs_count: 0,
+      practice_best: 0,
+      practice_at: null,
       banned: false,
       ip: fp.ip,
       user_agent: fp.user_agent,

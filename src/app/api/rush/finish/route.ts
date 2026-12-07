@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { MAX_FRAMES, simulate } from '@/lib/rush/engine';
 import { getRun, updatePlayer, updateRun } from '@/lib/rush/store';
-import { currentPlayer, invalidateLeaderboard, publicState } from '@/lib/rush/server';
+import { PRACTICE_DAY, currentPlayer, invalidateLeaderboard, publicState } from '@/lib/rush/server';
 
 /**
  * Fin de partie : le serveur rejoue la partie (même graine + mêmes taps) et ne garde
@@ -31,20 +31,28 @@ export async function POST(req: NextRequest) {
     await updateRun(run.id, { ended_at: new Date().toISOString(), score, frames: result.frames, valid: ok });
     let improved = false;
     const now = new Date().toISOString();
-    const patch: Partial<typeof p> = { runs_count: (p.runs_count || 0) + 1 };
-    if (ok && score > p.best_score) {
+    const practice = run.day === PRACTICE_DAY;
+    const patch: Partial<typeof p> = practice ? {} : { runs_count: (p.runs_count || 0) + 1 };
+    if (practice) {
+      if (ok && score > (p.practice_best || 0)) {
+        patch.practice_best = score;
+        patch.practice_at = now;
+        improved = true;
+      }
+    } else if (ok && score > p.best_score) {
       patch.best_score = score;
       patch.best_at = now;
       improved = true;
     }
-    await updatePlayer(p.id, patch);
-    if (improved) invalidateLeaderboard();
+    if (Object.keys(patch).length) await updatePlayer(p.id, patch);
+    if (improved) invalidateLeaderboard(practice ? 'practice' : 'contest');
     if (!ok) console.warn('[Rush] Score refusé', { player: p.pseudo, claimed: body.score, computed: result.score, elapsed });
 
     return NextResponse.json({
       ok,
       score,
       improved,
+      practice,
       state: await publicState({ ...p, ...patch }),
     });
   } catch (err) {

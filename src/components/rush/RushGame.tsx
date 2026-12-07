@@ -11,6 +11,8 @@ type Me = {
   pseudo: string;
   best: number;
   rank: number | null;
+  practiceBest: number;
+  practiceRank: number | null;
   livesLeft: number;
   livesPerDay: number;
   proofStatus: 'none' | 'pending' | 'approved' | 'rejected';
@@ -22,10 +24,11 @@ type RushState = {
   prizes: string[];
   livesPerDayBase: number;
   leaderboard: { rank: number; pseudo: string; score: number }[];
+  practiceLeaderboard: { rank: number; pseudo: string; score: number }[];
   me: Me | null;
 };
 type Run = { mode: 'ranked' | 'practice'; seed: number; runId?: string };
-type Result = { score: number; ranked: boolean; ok: boolean; improved: boolean; error?: string };
+type Result = { score: number; ranked: boolean; practiceBoard?: boolean; ok: boolean; improved: boolean; error?: string };
 
 const SNAP = siteConfig.social.snapchat;
 
@@ -282,6 +285,8 @@ export default function RushGame() {
   const [formError, setFormError] = useState<string | null>(null);
   const [proofMsg, setProofMsg] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  // onglet du classement (null = automatique : entraînement avant le début, concours ensuite)
+  const [boardTab, setBoardTab] = useState<'contest' | 'practice' | null>(null);
   const sfxRef = useRef<Sfx | null>(null);
   if (!sfxRef.current) sfxRef.current = new Sfx();
   const sfx = sfxRef.current;
@@ -349,9 +354,23 @@ export default function RushGame() {
     }
   };
 
-  const startPractice = () => {
+  const startPractice = async () => {
     sfx.unlock();
     setResult(null);
+    // inscrit : partie d'entraînement vérifiée par le serveur (classement d'entraînement)
+    if (state?.me && !state.me.banned && state.window.status !== 'ended') {
+      setBusy(true);
+      try {
+        const r = await api<{ runId: string; seed: number }>('/api/rush/start', { mode: 'practice' });
+        setRun({ mode: 'practice', seed: r.seed, runId: r.runId });
+        scrollToGame();
+        return;
+      } catch {
+        /* serveur indisponible : entraînement local, non classé */
+      } finally {
+        setBusy(false);
+      }
+    }
     setRun({ mode: 'practice', seed: (Math.random() * 2 ** 31) | 0 });
     scrollToGame();
   };
@@ -360,7 +379,7 @@ export default function RushGame() {
     async ({ taps, score }: { taps: number[]; score: number }) => {
       const current = run;
       if (!current) return;
-      if (current.mode === 'practice') {
+      if (current.mode === 'practice' && !current.runId) {
         setResult({ score, ranked: false, ok: true, improved: false });
         setRun(null);
         return;
@@ -373,7 +392,8 @@ export default function RushGame() {
           score,
         });
         setState(r.state);
-        setResult({ score: r.score, ranked: true, ok: r.ok, improved: r.improved });
+        setResult({ score: r.score, ranked: current.mode === 'ranked', practiceBoard: current.mode === 'practice', ok: r.ok, improved: r.improved });
+        setBoardTab(current.mode === 'practice' ? 'practice' : 'contest');
         if (r.improved) sfx.record();
       } catch (e) {
         setResult({ score, ranked: true, ok: false, improved: false, error: (e as Error).message });
@@ -443,6 +463,10 @@ export default function RushGame() {
   }
 
   const { window: win, me, leaderboard } = state;
+  const tab = boardTab ?? (win.status === 'upcoming' ? 'practice' : 'contest');
+  const board = tab === 'practice' ? state.practiceLeaderboard ?? [] : leaderboard;
+  const myRank = tab === 'practice' ? me?.practiceRank : me?.rank;
+  const myBest = tab === 'practice' ? me?.practiceBest : me?.best;
   const open = win.status === 'open';
   // prochain joueur à dépasser
   const target = me
@@ -518,11 +542,19 @@ export default function RushGame() {
                 ) : (
                   <>
                     <p className="text-xs uppercase tracking-widest text-text-muted">
-                      {result.ranked ? 'Score enregistré' : 'Entraînement (non classé)'}
+                      {result.ranked
+                        ? 'Score enregistré'
+                        : result.practiceBoard
+                          ? 'Entraînement · classement d’entraînement'
+                          : 'Entraînement (non classé)'}
                     </p>
                     <p className="rush-neon font-display text-7xl text-white">{result.score}</p>
-                    {result.improved && <p className="font-display text-2xl text-amber-400">NOUVEAU RECORD !</p>}
-                    {result.ranked && !result.ok && (
+                    {result.improved && (
+                      <p className="font-display text-2xl text-amber-400">
+                        {result.practiceBoard ? 'NOUVEAU RECORD D’ENTRAÎNEMENT !' : 'NOUVEAU RECORD !'}
+                      </p>
+                    )}
+                    {(result.ranked || result.practiceBoard) && !result.ok && (
                       <p className="mt-1 text-sm text-red-400">Ce score n&apos;a pas pu être validé.</p>
                     )}
                   </>
@@ -537,12 +569,26 @@ export default function RushGame() {
                     <p className="text-xs text-text-muted">Joueur</p>
                     <p className="font-display text-2xl tracking-wide text-white">{me.pseudo}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-xs text-text-muted">Record · place</p>
-                    <p className="font-display text-2xl text-white">
-                      {me.best} {me.rank ? <span className="text-primary">· {me.rank}{me.rank === 1 ? 'er' : 'e'}</span> : ''}
-                    </p>
-                  </div>
+                  {win.status === 'upcoming' ? (
+                    <div className="text-right">
+                      <p className="text-xs text-text-muted">Record entraînement · place</p>
+                      <p className="font-display text-2xl text-white">
+                        {me.practiceBest}{' '}
+                        {me.practiceRank ? (
+                          <span className="text-primary">· {me.practiceRank}{me.practiceRank === 1 ? 'er' : 'e'}</span>
+                        ) : (
+                          ''
+                        )}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="text-right">
+                      <p className="text-xs text-text-muted">Record · place</p>
+                      <p className="font-display text-2xl text-white">
+                        {me.best} {me.rank ? <span className="text-primary">· {me.rank}{me.rank === 1 ? 'er' : 'e'}</span> : ''}
+                      </p>
+                    </div>
+                  )}
                 </div>
                 {me.banned ? (
                   <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">Votre compte a été exclu du concours.</p>
@@ -638,15 +684,35 @@ export default function RushGame() {
             <button
               type="button"
               onClick={startPractice}
-              className="w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white hover:bg-white/5"
+              disabled={busy}
+              className={`w-full rounded-xl py-3 text-sm font-semibold text-white disabled:opacity-60 ${
+                me && !me.banned && win.status === 'upcoming'
+                  ? 'rush-start bg-primary font-display text-2xl tracking-wider'
+                  : 'border border-white/15 hover:bg-white/5'
+              }`}
             >
-              🎮 S&apos;entraîner (gratuit, non classé)
+              {me && !me.banned && win.status !== 'ended'
+                ? win.status === 'upcoming'
+                  ? '🎮 S’ENTRAÎNER (ILLIMITÉ)'
+                  : '🎮 S’entraîner (illimité, classement d’entraînement)'
+                : '🎮 S’entraîner (gratuit, non classé)'}
             </button>
+            {me && !me.banned && win.status === 'upcoming' && (
+              <p className="text-center text-xs text-text-muted">
+                Tes parties d&apos;entraînement comptent pour le classement d&apos;entraînement : prends la tête avant le
+                début du concours !
+              </p>
+            )}
+            {!me && win.status === 'upcoming' && (
+              <p className="text-center text-xs text-text-muted">
+                Inscris-toi pour apparaître au classement d&apos;entraînement.
+              </p>
+            )}
           </div>
         )}
       </div>
 
-      {/* ── Classement ── */}
+      {/* ── Classement (concours / entraînement) ── */}
       <section className="rush-panel p-5">
         <h2 className="mb-3 flex items-center gap-2 font-display text-3xl tracking-wide text-white">
           <Trophy className="h-6 w-6 text-amber-400" /> HIGH SCORES
@@ -654,11 +720,38 @@ export default function RushGame() {
             <span className="h-2 w-2 animate-pulse rounded-full bg-primary" /> LIVE
           </span>
         </h2>
-        {leaderboard.length === 0 ? (
+        <div className="mb-3 flex rounded-xl bg-black/40 p-1 text-sm" role="tablist">
+          {(['contest', 'practice'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setBoardTab(t)}
+              className={`flex-1 rounded-lg py-2 font-display text-lg tracking-wider ${
+                tab === t ? 'bg-primary text-white shadow-[0_0_16px_rgba(255,42,133,0.45)]' : 'text-text-muted hover:text-white'
+              }`}
+            >
+              {t === 'contest' ? '🏆 Concours' : '🎮 Entraînement'}
+            </button>
+          ))}
+        </div>
+        {tab === 'practice' && (
+          <p className="mb-3 text-xs text-text-muted">
+            Classement pour s&apos;échauffer, sans lot : il ne compte pas pour le concours. Les scores sont vérifiés comme
+            en partie classée.
+          </p>
+        )}
+        {tab === 'contest' && win.status === 'upcoming' && (
+          <p className="mb-3 text-xs text-text-muted">
+            Le classement du concours s&apos;ouvre le {formatDate(win.startsAt)}.
+          </p>
+        )}
+        {board.length === 0 ? (
           <p className="text-sm text-text-muted">Aucun score pour l&apos;instant : la première place est à prendre !</p>
         ) : (
           <ol className="space-y-1.5">
-            {leaderboard.map((r) => (
+            {board.map((r) => (
               <li
                 key={r.rank}
                 className={`rush-row flex items-center gap-3 rounded-lg px-3 py-2 ${r.rank <= 3 ? `rush-row-${r.rank}` : ''} ${
@@ -674,9 +767,9 @@ export default function RushGame() {
             ))}
           </ol>
         )}
-        {me && me.rank && me.rank > leaderboard.length && (
+        {me && myRank && myRank > board.length && (
           <p className="mt-3 text-center text-sm text-text-muted">
-            Ta place : <span className="font-bold text-white">{me.rank}e</span> avec {me.best} pts
+            Ta place : <span className="font-bold text-white">{myRank}e</span> avec {myBest} pts
           </p>
         )}
       </section>
