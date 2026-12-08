@@ -710,11 +710,15 @@ export default function AdminPanel() {
   });
 
   // Calculate quick stats
-  const totalRevenueCents = orders
-    .filter((o) => o.status !== 'cancelled')
-    .reduce((sum, o) => sum + o.total_cents, 0);
+  // Les frais de livraison reviennent aux livreurs : ils ne comptent pas dans le chiffre d'affaires de la boutique.
+  const countedOrders = orders.filter((o) => o.status !== 'cancelled');
+  const deliveryFeesCents = countedOrders.reduce((sum, o) => sum + (o.delivery_fee_cents || 0), 0);
+  const totalRevenueCents = countedOrders.reduce(
+    (sum, o) => sum + Math.max(0, o.total_cents - (o.delivery_fee_cents || 0)),
+    0
+  );
   const avgOrderCents =
-    orders.length > 0 ? Math.round(totalRevenueCents / orders.length) : 0;
+    countedOrders.length > 0 ? Math.round(totalRevenueCents / countedOrders.length) : 0;
   const newOrdersCount = orders.filter((o) => o.status === 'new').length;
 
   /* ── 1. SESSION CHECK LOADING ────────────── */
@@ -1718,8 +1722,12 @@ export default function AdminPanel() {
                 <p className="mt-2 font-display text-4xl text-primary font-mono">
                   {formatPrice(totalRevenueCents)}
                 </p>
-                <span className="text-xs text-text-muted">
-                  Commandes non annulées
+                <span className="block text-xs text-text-muted">
+                  Commandes non annulées, hors livraison
+                </span>
+                <span className="block text-xs text-text-muted">
+                  Livraisons (pour les livreurs) :{' '}
+                  <span className="font-mono text-white/80">{formatPrice(deliveryFeesCents)}</span>
                 </span>
               </div>
 
@@ -1731,7 +1739,7 @@ export default function AdminPanel() {
                   {formatPrice(avgOrderCents)}
                 </p>
                 <span className="text-xs text-text-muted">
-                  Livraison incluse
+                  Hors livraison
                 </span>
               </div>
 
