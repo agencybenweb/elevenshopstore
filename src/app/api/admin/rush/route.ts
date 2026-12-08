@@ -37,6 +37,7 @@ export async function GET(req: NextRequest) {
           rank: ranked ? rank : null,
           best_score: p.best_score,
           best_at: p.best_at,
+          practice_best: p.practice_best || 0,
           runs_count: p.runs_count,
           runs_today: await countRunsOnDay(p.id, today),
           lives_per_day: livesPerDay(p),
